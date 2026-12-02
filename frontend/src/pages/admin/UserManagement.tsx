@@ -3,26 +3,28 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import {
   LayoutDashboard, Users, FileText, UserCog, Shield, Crown,
   Search, RefreshCw, Trash2, Edit3, X, Check, ChevronDown,
-  AlertCircle, Loader2, UserCheck, UserX,
+  AlertCircle, Loader2, UserCheck, UserX, BookOpen, Database,
 } from 'lucide-react';
 import { usersApi } from '../../api/users';
 import type { User, UserRole } from '../../types';
 import toast from 'react-hot-toast';
 
 const navItems = [
-  { label: 'Dashboard',  href: '/admin',           icon: LayoutDashboard },
-  { label: 'Users',      href: '/admin/users',     icon: Users },
-  { label: 'Proposals',  href: '/admin/proposals', icon: FileText },
-  { label: 'Profile',    href: '/admin/profile',   icon: UserCog },
+  { label: 'Dashboard',      href: '/admin',                icon: LayoutDashboard },
+  { label: 'Users',          href: '/admin/users',          icon: Users },
+  { label: 'Proposals',      href: '/admin/proposals',      icon: FileText },
+  { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
+  { label: 'Profile',        href: '/admin/profile',        icon: UserCog },
 ];
 
 const roleConfig: Record<UserRole, { cls: string; icon: typeof Shield; label: string }> = {
-  researcher: { cls: 'badge-indigo',  icon: FileText, label: 'Researcher' },
-  reviewer:   { cls: 'badge-emerald', icon: Shield,   label: 'Reviewer'   },
-  admin:      { cls: 'badge-amber',   icon: Crown,    label: 'Admin'      },
+  researcher:  { cls: 'badge-indigo',  icon: FileText, label: 'Researcher'  },
+  reviewer:    { cls: 'badge-emerald', icon: Shield,   label: 'Reviewer'    },
+  admin:       { cls: 'badge-amber',   icon: Crown,    label: 'Admin'       },
+  common_user: { cls: 'badge-slate',   icon: BookOpen, label: 'Common User' },
 };
 
-const ROLES: UserRole[] = ['researcher', 'reviewer', 'admin'];
+const ROLES: UserRole[] = ['researcher', 'reviewer', 'common_user', 'admin'];
 
 export default function UserManagement() {
   const [users, setUsers]         = useState<User[]>([]);
@@ -109,10 +111,11 @@ export default function UserManagement() {
   };
 
   const roleCounts = {
-    all:        users.length,
-    researcher: users.filter((u) => u.role === 'researcher').length,
-    reviewer:   users.filter((u) => u.role === 'reviewer').length,
-    admin:      users.filter((u) => u.role === 'admin').length,
+    all:         users.length,
+    researcher:  users.filter((u) => u.role === 'researcher').length,
+    reviewer:    users.filter((u) => u.role === 'reviewer').length,
+    common_user: users.filter((u) => u.role === 'common_user').length,
+    admin:       users.filter((u) => u.role === 'admin').length,
   };
 
   return (
@@ -138,7 +141,7 @@ export default function UserManagement() {
 
       {/* ── Role filter pills ── */}
       <div className="flex gap-2 mb-5 flex-wrap">
-        {(['all', 'researcher', 'reviewer', 'admin'] as const).map((r) => (
+        {(['all', 'researcher', 'reviewer', 'common_user', 'admin'] as const).map((r) => (
           <button
             key={r}
             onClick={() => setRoleFilter(r)}

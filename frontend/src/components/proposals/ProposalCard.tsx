@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import type { Proposal } from '../../types';
 import { formatDate } from '../../utils/format';
+import { fetchAuthenticatedPdf } from '../../utils/downloadFile';
 import RecommendationBadge from '../ui/RecommendationBadge';
-import { FileText, ArrowRight, UserCheck, AlertTriangle } from 'lucide-react';
+import { FileText, ArrowRight, UserCheck, AlertTriangle, Download } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 interface Props {
   proposal: Proposal;
@@ -88,7 +90,21 @@ export default function ProposalCard({ proposal, role = 'researcher' }: Props) {
           </div>
         </div>
 
-        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary-400 transition-colors flex-shrink-0 mt-1" />
+        <div className="flex items-center gap-2 flex-shrink-0 mt-0.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              fetchAuthenticatedPdf(`/proposal/${proposal._id}/download`, proposal.title, false)
+                .catch(() => toast.error('PDF file is unavailable on the server.'));
+            }}
+            className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-colors"
+            title="Download Proposal PDF"
+          >
+            <Download className="w-4 h-4" />
+          </button>
+          <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary-400 transition-colors" />
+        </div>
       </div>
     </div>
   );

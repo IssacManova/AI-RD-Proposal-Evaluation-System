@@ -7,6 +7,7 @@ from app.routes.proposal import router as proposal_router
 from app.routes.evaluation import router as evaluation_router
 from app.routes.users import router as users_router
 from app.routes.notification import router as notification_router
+from app.routes.library import router as library_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -32,6 +33,7 @@ app.include_router(proposal_router)
 app.include_router(evaluation_router)
 app.include_router(users_router)
 app.include_router(notification_router)
+app.include_router(library_router)
 
 @app.get("/")
 def root():

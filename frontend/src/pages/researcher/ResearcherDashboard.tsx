@@ -16,6 +16,7 @@ const navItems = [
   { label: 'Dashboard',       href: '/researcher',           icon: LayoutDashboard },
   { label: 'Upload Proposal', href: '/researcher/upload',    icon: Upload },
   { label: 'My Proposals',    href: '/researcher/proposals', icon: FileText },
+  { label: 'R&D Library',     href: '/library',              icon: BookOpen },
   { label: 'Profile',         href: '/researcher/profile',   icon: User },
 ];
 

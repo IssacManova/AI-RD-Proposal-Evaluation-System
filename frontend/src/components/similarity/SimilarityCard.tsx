@@ -1,7 +1,7 @@
 import type { SimilarityMatch } from '../../types';
 import { similarityRisk } from '../../utils/format';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import { Info, Search } from 'lucide-react';
+import { ExternalLink, Info, Search } from 'lucide-react';
 
 interface Props {
   matches: SimilarityMatch[];
@@ -18,8 +18,8 @@ export default function SimilarityCard({ matches, highestScore }: Props) {
           <div>
             <p className="text-xs font-bold text-primary-700 mb-1">Semantic Similarity Analysis</p>
             <p className="text-xs text-primary-600 leading-relaxed">
-              This system uses <strong>Sentence-BERT embeddings</strong> and <strong>cosine similarity</strong> to detect
-              semantically similar previously submitted proposals. High similarity does <strong>not</strong> imply plagiarism —
+              This system uses <strong>chunked Sentence-BERT embeddings</strong> and <strong>FAISS cosine similarity</strong> to compare
+              submissions against both internal proposals and merged research white papers (OpenAlex &amp; arXiv). High similarity does <strong>not</strong> imply plagiarism —
               it indicates related research topics and should be interpreted by a human expert.
             </p>
           </div>
@@ -62,8 +62,8 @@ export default function SimilarityCard({ matches, highestScore }: Props) {
         <div>
           <p className="text-xs font-bold text-primary-700 mb-1">Semantic Similarity Analysis</p>
           <p className="text-xs text-primary-600 leading-relaxed">
-            Uses <strong>Sentence-BERT embeddings</strong> and <strong>cosine similarity</strong> to identify
-            semantically similar previously submitted research proposals. This is <strong>not plagiarism detection</strong> —
+            Uses <strong>chunked Sentence-BERT embeddings</strong> and <strong>FAISS vector search</strong> to identify
+            semantically similar internal proposals and published research white papers (OpenAlex / arXiv). This is <strong>not plagiarism detection</strong> —
             high similarity indicates related research areas and should be assessed by a human expert.
           </p>
         </div>
@@ -152,9 +152,39 @@ export default function SimilarityCard({ matches, highestScore }: Props) {
                       <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[11px] font-bold flex-shrink-0 mt-0.5">
                         {i + 1}
                       </span>
-                      <span className="text-sm text-slate-700 font-medium break-words">{m.title}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm text-slate-700 font-medium break-words">{m.title}</span>
+                          {m.source && (
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                              m.source_type === 'reference_paper'
+                                ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}>
+                              {m.source === 'internal_proposal' ? 'Internal Proposal' : m.source.toUpperCase()}
+                            </span>
+                          )}
+                          {m.year && (
+                            <span className="text-[11px] text-slate-400">{m.year}</span>
+                          )}
+                        </div>
+                        {m.matched_snippet && (
+                          <p className="text-xs text-slate-400 mt-1 line-clamp-2">{m.matched_snippet}</p>
+                        )}
+                      </div>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
+                      {m.url && (
+                        <a
+                          href={m.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="p-1 rounded-md text-primary-600 hover:bg-primary-50 transition-colors"
+                          title="Open paper source"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
                       <span className={`text-sm font-extrabold ${textCls}`}>
                         {m.similarity_score.toFixed(2)}%
                       </span>

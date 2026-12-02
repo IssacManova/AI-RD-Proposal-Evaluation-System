@@ -37,3 +37,16 @@ def require_role(role: str):
         return user
 
     return role_checker
+
+
+def require_roles(*roles: str):
+    """Allow access to any user whose role is in the permitted roles tuple."""
+    def role_checker(user=Depends(get_current_user)):
+        if user.get("role") not in roles:
+            raise HTTPException(
+                status_code=403,
+                detail="Access Denied"
+            )
+        return user
+
+    return role_checker

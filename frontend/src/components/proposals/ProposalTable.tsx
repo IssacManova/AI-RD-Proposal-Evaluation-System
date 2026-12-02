@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Proposal } from '../../types';
 import { formatDate } from '../../utils/format';
+import { fetchAuthenticatedPdf } from '../../utils/downloadFile';
 import RecommendationBadge from '../ui/RecommendationBadge';
-import { Eye, UserCheck, ChevronUp, ChevronDown, ChevronsUpDown, Brain, Clock, Trash2 } from 'lucide-react';
+import { Eye, UserCheck, ChevronUp, ChevronDown, ChevronsUpDown, Brain, Clock, Trash2, Download } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 interface Props {
   proposals: Proposal[];
@@ -184,6 +186,19 @@ export default function ProposalTable({ proposals, role = 'researcher', onDelete
                     >
                       <Eye className="w-3.5 h-3.5" />
                       View
+                    </button>
+
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        fetchAuthenticatedPdf(`/proposal/${p._id}/download`, p.title, false)
+                          .catch(() => toast.error('PDF file is unavailable on the server.'));
+                      }}
+                      className="btn-ghost text-xs py-1.5 px-2.5 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                      title="Download uploaded PDF"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      PDF
                     </button>
 
                     {role === 'admin' && onDelete && (

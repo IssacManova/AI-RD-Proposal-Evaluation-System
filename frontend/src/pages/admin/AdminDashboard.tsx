@@ -8,7 +8,7 @@ import { proposalsApi } from '../../api/proposals';
 import type { Proposal } from '../../types';
 import {
   Users, FileText, CheckCircle, Clock, LayoutDashboard,
-  UserCog, BarChart2, UserCheck, Brain, TrendingUp, Trash2, Loader2,
+  UserCog, BarChart2, UserCheck, Brain, TrendingUp, Trash2, Loader2, Database,
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -17,10 +17,11 @@ import {
 import { Link } from 'react-router-dom';
 
 const navItems = [
-  { label: 'Dashboard',  href: '/admin',           icon: LayoutDashboard },
-  { label: 'Users',      href: '/admin/users',     icon: Users },
-  { label: 'Proposals',  href: '/admin/proposals', icon: FileText },
-  { label: 'Profile',    href: '/admin/profile',   icon: UserCog },
+  { label: 'Dashboard',      href: '/admin',                icon: LayoutDashboard },
+  { label: 'Users',          href: '/admin/users',          icon: Users },
+  { label: 'Proposals',      href: '/admin/proposals',      icon: FileText },
+  { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
+  { label: 'Profile',        href: '/admin/profile',        icon: UserCog },
 ];
 
 const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#06b6d4'];

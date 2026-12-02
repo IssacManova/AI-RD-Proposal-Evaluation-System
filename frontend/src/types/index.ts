@@ -21,7 +21,7 @@ export interface RegisterResponse {
 }
 
 // ─── User ────────────────────────────────────────────────────────────────────
-export type UserRole = 'researcher' | 'reviewer' | 'admin';
+export type UserRole = 'researcher' | 'reviewer' | 'admin' | 'common_user';
 
 export interface AuthUser {
   email: string;
@@ -59,6 +59,63 @@ export interface SimilarityMatch {
   _id: string;
   title: string;
   similarity_score: number;
+  source_type?: 'proposal' | 'reference_paper';
+  source?: string;
+  domain?: string;
+  year?: number | null;
+  url?: string;
+  authors?: string[];
+  matched_snippet?: string;
+}
+
+// ─── R&D Reference Library ───────────────────────────────────────────────────
+export interface LibraryItem {
+  _id: string;
+  external_id?: string;
+  title: string;
+  authors: string[];
+  abstract: string;
+  domain: string;
+  source: string;
+  source_type: 'reference_paper' | 'proposal';
+  year?: number | null;
+  url?: string;
+  pdf_url?: string;
+  has_pdf?: boolean;
+  citation_count?: number;
+  similarity_score?: number;
+  matched_snippet?: string;
+  overall_score?: number;
+  full_text_preview?: string;
+  ingested_at?: string;
+}
+
+export interface BookmarkItem {
+  _id: string;
+  item_id: string;
+  title: string;
+  source_type: string;
+  source: string;
+  domain: string;
+  year?: number | null;
+  url?: string;
+  saved_at: string;
+}
+
+export interface FaissStoreStats {
+  name: string;
+  index_type: string;
+  dimension: number;
+  total_chunks: number;
+  total_documents: number;
+}
+
+export interface LibraryStats {
+  total_reference_papers: number;
+  public_proposals_count: number;
+  sources: Record<string, number>;
+  faiss_papers: FaissStoreStats;
+  faiss_proposals: FaissStoreStats;
 }
 
 // ─── Format Check ────────────────────────────────────────────────────────────
@@ -108,7 +165,10 @@ export interface Proposal {
   extracted_text: string;
   evaluation: Evaluation;
   similarity: SimilarityMatch[];
+  internal_similarity?: SimilarityMatch[];
+  literature_similarity?: SimilarityMatch[];
   similarity_score: number | null;
+  is_public?: boolean;
   human_review?: HumanReview;
   format_check?: FormatCheck;
 }

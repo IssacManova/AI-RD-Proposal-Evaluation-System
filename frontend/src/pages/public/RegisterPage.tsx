@@ -38,7 +38,10 @@ export default function RegisterPage() {
   // Redirect automatically if already logged in
   useEffect(() => {
     if (!isLoading && user) {
-      const dest = user.role === 'admin' ? '/admin' : user.role === 'reviewer' ? '/reviewer' : '/researcher';
+      const dest =
+        user.role === 'admin'       ? '/admin'    :
+        user.role === 'reviewer'    ? '/reviewer' :
+        user.role === 'common_user' ? '/library'  : '/researcher';
       navigate(dest, { replace: true });
     }
   }, [user, isLoading, navigate]);
@@ -64,8 +67,9 @@ export default function RegisterPage() {
   };
 
   const roles: { value: UserRole; label: string; desc: string }[] = [
-    { value: 'researcher', label: 'Researcher', desc: 'Upload and track proposals' },
-    { value: 'reviewer',   label: 'Reviewer',   desc: 'Review and evaluate proposals' },
+    { value: 'researcher',  label: 'Researcher',  desc: 'Upload and track proposals' },
+    { value: 'reviewer',    label: 'Reviewer',    desc: 'Review and evaluate proposals' },
+    { value: 'common_user', label: 'Common User', desc: 'Explore & refer R&D papers' },
   ];
 
   return (
@@ -123,7 +127,7 @@ export default function RegisterPage() {
             {/* Role */}
             <div>
               <label className="block text-xs font-semibold text-white/70 mb-2">Role</label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 {roles.map((r) => (
                   <button
                     key={r.value} type="button"

@@ -13,18 +13,20 @@ import { proposalsApi } from '../../api/proposals';
 import type { Proposal } from '../../types';
 import { formatDate } from '../../utils/format';
 import { generateProposalReport } from '../../utils/generateReport';
+import { fetchAuthenticatedPdf } from '../../utils/downloadFile';
 import {
   FileText, LayoutDashboard, Users, UserCog,
   ChevronLeft, Calendar, Globe, Mail, Hash,
   Brain, Search, AlignLeft, UserCheck, CheckCircle2,
-  ShieldCheck, Trash2, Loader2, Download,
+  ShieldCheck, Trash2, Loader2, Download, Database, RefreshCw, ExternalLink,
 } from 'lucide-react';
 
 const navItems = [
-  { label: 'Dashboard',  href: '/admin',           icon: LayoutDashboard },
-  { label: 'Users',      href: '/admin/users',     icon: Users },
-  { label: 'Proposals',  href: '/admin/proposals', icon: FileText },
-  { label: 'Profile',    href: '/admin/profile',   icon: UserCog },
+  { label: 'Dashboard',      href: '/admin',                icon: LayoutDashboard },
+  { label: 'Users',          href: '/admin/users',          icon: Users },
+  { label: 'Proposals',      href: '/admin/proposals',      icon: FileText },
+  { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
+  { label: 'Profile',        href: '/admin/profile',        icon: UserCog },
 ];
 
 type Tab = 'overview' | 'evaluation' | 'similarity' | 'human-review' | 'text';
@@ -40,6 +42,37 @@ export default function AdminProposalDetail() {
   // Delete state
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting]               = useState(false);
+  const [recalcSim, setRecalcSim]             = useState(false);
+  const [togglingVis, setTogglingVis]         = useState(false);
+
+  const toggleVisibility = async () => {
+    if (!proposal) return;
+    setTogglingVis(true);
+    const nextVis = !proposal.is_public;
+    try {
+      await proposalsApi.updateVisibility(proposal._id, nextVis);
+      setProposal({ ...proposal, is_public: nextVis });
+      toast.success(nextVis ? 'Published to Common User R&D Library' : 'Removed from public R&D Library');
+    } catch {
+      toast.error('Failed to update visibility');
+    } finally {
+      setTogglingVis(false);
+    }
+  };
+
+  const handleRecalcSimilarity = async () => {
+    if (!proposal) return;
+    setRecalcSim(true);
+    try {
+      const updated = await proposalsApi.recalculateSimilarity(proposal._id);
+      setProposal(updated);
+      toast.success('FAISS similarity refreshed against merged white papers');
+    } catch {
+      toast.error('Failed to recalculate FAISS similarity');
+    } finally {
+      setRecalcSim(false);
+    }
+  };
 
   const load = () => {
     if (!id) return;
@@ -104,7 +137,37 @@ export default function AdminProposalDetail() {
                 )}
               </p>
             </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
+              <button
+                onClick={handleRecalcSimilarity}
+                disabled={recalcSim}
+                className="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${recalcSim ? 'animate-spin' : ''}`} />
+                {recalcSim ? 'Refreshing FAISS…' : 'Refresh FAISS'}
+              </button>
+              <button
+                onClick={toggleVisibility}
+                disabled={togglingVis}
+                className={`border text-xs font-semibold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
+                  proposal.is_public
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <Globe className="w-3.5 h-3.5" />
+                {proposal.is_public ? 'Public in Library' : 'Publish to Library'}
+              </button>
+              <button
+                onClick={() =>
+                  fetchAuthenticatedPdf(`/proposal/${proposal._id}/download`, proposal.title, false)
+                    .catch(() => toast.error('Original PDF file is unavailable on the server.'))
+                }
+                className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download Paper
+              </button>
               <button
                 onClick={() => generateProposalReport(proposal)}
                 className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all duration-200"

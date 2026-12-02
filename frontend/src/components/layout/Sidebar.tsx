@@ -35,14 +35,19 @@ export default function Sidebar({ items, role, onCollapse }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const roleLabel = role === 'admin' ? 'Administrator' : role === 'reviewer' ? 'Reviewer' : 'Researcher';
+  const roleLabel =
+    role === 'admin'       ? 'Administrator' :
+    role === 'reviewer'    ? 'Reviewer'      :
+    role === 'common_user' ? 'Common User'   : 'Researcher';
   const roleColor =
-    role === 'admin'    ? 'bg-amber-500' :
-    role === 'reviewer' ? 'bg-sky-500'   : 'bg-emerald-500';
+    role === 'admin'       ? 'bg-amber-500'  :
+    role === 'reviewer'    ? 'bg-sky-500'    :
+    role === 'common_user' ? 'bg-violet-500' : 'bg-emerald-500';
 
   const roleGlow =
-    role === 'admin'    ? 'shadow-glow-amber' :
-    role === 'reviewer' ? 'shadow-glow-sky'   : 'shadow-glow-emerald';
+    role === 'admin'       ? 'shadow-glow-amber' :
+    role === 'reviewer'    ? 'shadow-glow-sky'   :
+    role === 'common_user' ? 'shadow-glow'       : 'shadow-glow-emerald';
 
   return (
     <aside className={`

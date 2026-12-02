@@ -121,6 +121,30 @@ export const proposalsApi = {
   },
 
   /**
+   * POST /proposal/:id/recalculate-similarity
+   * Re-run FAISS + white paper similarity search for an existing proposal.
+   */
+  recalculateSimilarity: async (id: string): Promise<UploadProposalResponse['proposal']> => {
+    const res = await api.post<{ proposal: UploadProposalResponse['proposal'] }>(
+      `/proposal/${id}/recalculate-similarity`,
+    );
+    cacheProposal(res.data.proposal);
+    return res.data.proposal;
+  },
+
+  /**
+   * PATCH /proposal/:id/visibility
+   * Toggle public visibility in the Common User R&D Library.
+   */
+  updateVisibility: async (id: string, isPublic: boolean): Promise<{ message: string; is_public: boolean }> => {
+    const res = await api.patch<{ message: string; is_public: boolean }>(
+      `/proposal/${id}/visibility`,
+      { is_public: isPublic },
+    );
+    return res.data;
+  },
+
+  /**
    * DELETE /proposal/:id
    * Admin: delete a proposal.
    */

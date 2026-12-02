@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
 from bson import ObjectId
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel
 
 from app.config.database import users_collection
@@ -51,8 +51,8 @@ def get_user(user_id: str, current_user=Depends(require_role("admin"))):
 # ── Update user (admin only) ─────────────────────────────────────────────────
 
 class UserUpdateRequest(BaseModel):
-    role: Optional[str] = None
-    status: Optional[str] = None
+    role: Optional[Literal["researcher", "reviewer", "admin", "common_user"]] = None
+    status: Optional[Literal["active", "inactive"]] = None
     name: Optional[str] = None
 
 

@@ -13,9 +13,10 @@ import { evaluationsApi } from '../../api/evaluations';
 import type { Proposal, HumanReview, RecommendationStatus } from '../../types';
 import { formatDate } from '../../utils/format';
 import { generateProposalReport } from '../../utils/generateReport';
+import { fetchAuthenticatedPdf } from '../../utils/downloadFile';
 import {
   ChevronLeft, FileText, LayoutDashboard, User, BookOpen,
-  Brain, UserCheck, Send, CheckCircle2, Calendar, Star, Download,
+  Brain, UserCheck, Send, CheckCircle2, Calendar, Star, Download, ExternalLink,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
@@ -103,6 +104,19 @@ export default function ReviewProposal() {
   const [comments,    setComments]    = useState('');
   const [finalRec,    setFinalRec]    = useState<RecommendationStatus>('accept');
   const [submitting,  setSubmitting]  = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  const handlePaperAccess = async (inline: boolean) => {
+    if (!proposal) return;
+    setDownloadingPdf(true);
+    try {
+      await fetchAuthenticatedPdf(`/proposal/${proposal._id}/download`, proposal.title, inline);
+    } catch {
+      toast.error('Original PDF file is unavailable on the server.');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   useEffect(() => {
     if (!id) return;
@@ -200,13 +214,31 @@ export default function ReviewProposal() {
                 )}
               </p>
             </div>
-            <button
-              onClick={() => generateProposalReport(proposal)}
-              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex-shrink-0"
-            >
-              <Download className="w-4 h-4" />
-              Download Report
-            </button>
+            <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
+              <button
+                onClick={() => handlePaperAccess(true)}
+                disabled={downloadingPdf}
+                className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                View Paper
+              </button>
+              <button
+                onClick={() => handlePaperAccess(false)}
+                disabled={downloadingPdf}
+                className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold px-3 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download Paper
+              </button>
+              <button
+                onClick={() => generateProposalReport(proposal)}
+                className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all duration-200"
+              >
+                <Download className="w-4 h-4" />
+                Download Report
+              </button>
+            </div>
           </div>
         )}
       </div>

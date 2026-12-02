@@ -16,6 +16,7 @@ import { useAuth } from '../../context/AuthContext';
 const navItems = [
   { label: 'Dashboard',            href: '/reviewer',           icon: LayoutDashboard },
   { label: 'Proposals for Review', href: '/reviewer/proposals', icon: BookOpen },
+  { label: 'R&D Library',          href: '/library',            icon: FileText },
   { label: 'Profile',              href: '/reviewer/profile',   icon: User },
 ];
 

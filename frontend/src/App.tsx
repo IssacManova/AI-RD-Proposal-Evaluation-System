@@ -26,6 +26,11 @@ import AdminDashboard    from './pages/admin/AdminDashboard';
 import UserManagement    from './pages/admin/UserManagement';
 import ProposalManagement from './pages/admin/ProposalManagement';
 import AdminProposalDetail from './pages/admin/AdminProposalDetail';
+import KnowledgeBase     from './pages/admin/KnowledgeBase';
+
+// Common User / Reference Library
+import CommonDashboard   from './pages/common/CommonDashboard';
+import SavedPapers       from './pages/common/SavedPapers';
 
 // Shared
 import ProfilePage from './pages/shared/ProfilePage';
@@ -61,7 +66,7 @@ function App() {
           <Route path="/researcher/proposals" element={
             <RoleProtectedRoute role="researcher" fallback="/login">
               <MyProposals />
-            </RoleProtectedRoute>
+            </RoleProtectedRoute> 
           } />
           <Route path="/researcher/proposals/:id" element={
             <RoleProtectedRoute role="researcher" fallback="/login">
@@ -118,9 +123,31 @@ function App() {
               <AdminProposalDetail />
             </RoleProtectedRoute>
           } />
+          <Route path="/admin/knowledge-base" element={
+            <RoleProtectedRoute role="admin" fallback="/login">
+              <KnowledgeBase />
+            </RoleProtectedRoute>
+          } />
           <Route path="/admin/profile" element={
             <RoleProtectedRoute role="admin" fallback="/login">
               <ProfilePage role="admin" />
+            </RoleProtectedRoute>
+          } />
+
+          {/* ── Common User & R&D Reference Library ── */}
+          <Route path="/library" element={
+            <ProtectedRoute>
+              <CommonDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/library/bookmarks" element={
+            <ProtectedRoute>
+              <SavedPapers />
+            </ProtectedRoute>
+          } />
+          <Route path="/library/profile" element={
+            <RoleProtectedRoute role="common_user" fallback="/login">
+              <ProfilePage role="common_user" />
             </RoleProtectedRoute>
           } />
 

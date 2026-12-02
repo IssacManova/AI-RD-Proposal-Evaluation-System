@@ -11,8 +11,9 @@ export default function Navbar() {
   const handleLogout = () => { logout(); navigate('/'); };
 
   const dashboardPath =
-    user?.role === 'admin'    ? '/admin'    :
-    user?.role === 'reviewer' ? '/reviewer' : '/researcher';
+    user?.role === 'admin'       ? '/admin'    :
+    user?.role === 'reviewer'    ? '/reviewer' :
+    user?.role === 'common_user' ? '/library'  : '/researcher';
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-40 bg-navy-900/80 backdrop-blur-md border-b border-white/10">

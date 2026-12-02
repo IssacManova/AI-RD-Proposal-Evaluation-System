@@ -12,10 +12,12 @@ import { proposalsApi } from '../../api/proposals';
 import type { Proposal } from '../../types';
 import { formatDate } from '../../utils/format';
 import { generateProposalReport } from '../../utils/generateReport';
+import { fetchAuthenticatedPdf } from '../../utils/downloadFile';
+import toast from 'react-hot-toast';
 import {
   FileText, Upload, LayoutDashboard, User,
   ChevronLeft, Calendar, Globe, Mail, Hash,
-  Brain, Search, AlignLeft, UserCheck, CheckCircle2, Download,
+  Brain, Search, AlignLeft, UserCheck, CheckCircle2, Download, ExternalLink,
 } from 'lucide-react';
 
 const navItems = [
@@ -80,13 +82,35 @@ export default function ProposalDetail() {
                 )}
               </p>
             </div>
-            <button
-              onClick={() => generateProposalReport(proposal)}
-              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex-shrink-0"
-            >
-              <Download className="w-4 h-4" />
-              Download Report
-            </button>
+            <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
+              <button
+                onClick={() =>
+                  fetchAuthenticatedPdf(`/proposal/${proposal._id}/download`, proposal.title, true)
+                    .catch(() => toast.error('Original PDF file is unavailable on the server.'))
+                }
+                className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                View Paper
+              </button>
+              <button
+                onClick={() =>
+                  fetchAuthenticatedPdf(`/proposal/${proposal._id}/download`, proposal.title, false)
+                    .catch(() => toast.error('Original PDF file is unavailable on the server.'))
+                }
+                className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold px-3 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download PDF
+              </button>
+              <button
+                onClick={() => generateProposalReport(proposal)}
+                className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all duration-200"
+              >
+                <Download className="w-4 h-4" />
+                Download Report
+              </button>
+            </div>
           </div>
         )}
       </div>

@@ -24,6 +24,7 @@ export default function LoginPage() {
   const getDashboard = (role?: string) => {
     if (role === 'admin') return '/admin';
     if (role === 'reviewer') return '/reviewer';
+    if (role === 'common_user') return '/library';
     return '/researcher';
   };
 

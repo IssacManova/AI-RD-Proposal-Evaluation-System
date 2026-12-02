@@ -9,14 +9,15 @@ import { proposalsApi } from '../../api/proposals';
 import type { Proposal } from '../../types';
 import {
   FileText, LayoutDashboard, Users, UserCog, Search,
-  Brain, UserCheck, CheckCircle, Clock, X, Trash2, Loader2, AlertTriangle,
+  Brain, UserCheck, CheckCircle, Clock, X, Trash2, Loader2, AlertTriangle, Database,
 } from 'lucide-react';
 
 const navItems = [
-  { label: 'Dashboard', href: '/admin',           icon: LayoutDashboard },
-  { label: 'Users',     href: '/admin/users',     icon: Users },
-  { label: 'Proposals', href: '/admin/proposals', icon: FileText },
-  { label: 'Profile',   href: '/admin/profile',   icon: UserCog },
+  { label: 'Dashboard',      href: '/admin',                icon: LayoutDashboard },
+  { label: 'Users',          href: '/admin/users',          icon: Users },
+  { label: 'Proposals',      href: '/admin/proposals',      icon: FileText },
+  { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
+  { label: 'Profile',        href: '/admin/profile',        icon: UserCog },
 ];
 
 type AIFilter     = 'all' | 'evaluated' | 'awaiting';

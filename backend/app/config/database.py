@@ -17,3 +17,5 @@ except Exception as e:
 users_collection = db["users"]
 proposals_collection = db["proposals"]
 evaluations_collection = db["evaluations"]
+reference_papers_collection = db["reference_papers"]
+bookmarks_collection = db["bookmarks"]
