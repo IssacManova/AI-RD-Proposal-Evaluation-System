@@ -6,6 +6,8 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Modal from '../../components/ui/Modal';
 import { libraryApi } from '../../api/library';
 import { useAuth } from '../../context/AuthContext';
+import { RESEARCH_DOMAINS, mergeResearchDomains } from '../../constants/domains';
+import { getNavItemsForRole } from '../../constants/navigation';
 import { fetchAuthenticatedPdf } from '../../utils/downloadFile';
 import type { LibraryItem, LibraryStats, UserRole } from '../../types';
 import {
@@ -19,52 +21,10 @@ import {
   FileText,
   Filter,
   Globe,
-  LayoutDashboard,
   Search,
   Sparkles,
-  Upload,
-  User,
-  UserCog,
-  Users,
   X,
 } from 'lucide-react';
-
-function getNavForRole(role?: UserRole) {
-  if (role === 'researcher') {
-    return [
-      { label: 'Dashboard', href: '/researcher', icon: LayoutDashboard },
-      { label: 'Upload Proposal', href: '/researcher/upload', icon: Upload },
-      { label: 'My Proposals', href: '/researcher/proposals', icon: FileText },
-      { label: 'R&D Library', href: '/library', icon: BookOpen },
-      { label: 'Saved Papers', href: '/library/bookmarks', icon: Bookmark },
-      { label: 'Profile', href: '/researcher/profile', icon: User },
-    ];
-  }
-  if (role === 'reviewer') {
-    return [
-      { label: 'Dashboard', href: '/reviewer', icon: LayoutDashboard },
-      { label: 'Proposals for Review', href: '/reviewer/proposals', icon: FileText },
-      { label: 'R&D Library', href: '/library', icon: BookOpen },
-      { label: 'Saved Papers', href: '/library/bookmarks', icon: Bookmark },
-      { label: 'Profile', href: '/reviewer/profile', icon: User },
-    ];
-  }
-  if (role === 'admin') {
-    return [
-      { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-      { label: 'Users', href: '/admin/users', icon: Users },
-      { label: 'Proposals', href: '/admin/proposals', icon: FileText },
-      { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
-      { label: 'R&D Library', href: '/library', icon: BookOpen },
-      { label: 'Profile', href: '/admin/profile', icon: UserCog },
-    ];
-  }
-  return [
-    { label: 'R&D Library', href: '/library', icon: BookOpen },
-    { label: 'Saved Papers', href: '/library/bookmarks', icon: Bookmark },
-    { label: 'Profile', href: '/library/profile', icon: User },
-  ];
-}
 
 const sourceBadge = (source: string) => {
   const s = (source || '').toLowerCase();
@@ -78,7 +38,7 @@ const sourceBadge = (source: string) => {
 export default function CommonDashboard() {
   const { user } = useAuth();
   const role = (user?.role || 'common_user') as UserRole;
-  const navItems = useMemo(() => getNavForRole(role), [role]);
+  const navItems = useMemo(() => getNavItemsForRole(role), [role]);
 
   const [items, setItems] = useState<LibraryItem[]>([]);
   const [domains, setDomains] = useState<string[]>([]);
@@ -94,6 +54,8 @@ export default function CommonDashboard() {
 
   const [selectedPaper, setSelectedPaper] = useState<LibraryItem | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+
+  const mergedDomains = useMemo(() => mergeResearchDomains(domains), [domains]);
 
   const openPaperDetail = async (item: LibraryItem) => {
     setSelectedPaper(item);
@@ -302,7 +264,7 @@ export default function CommonDashboard() {
             className="input-field w-auto py-1.5 text-xs"
           >
             <option value="all">All Domains</option>
-            {domains.map((d) => (
+            {mergedDomains.map((d) => (
               <option key={d} value={d}>{d}</option>
             ))}
           </select>
@@ -380,6 +342,14 @@ export default function CommonDashboard() {
                     {item.authors?.length ? item.authors.join(', ') : 'Research Author'}
                     {item.citation_count ? ` · ${item.citation_count.toLocaleString()} citations` : ''}
                   </p>
+                  {(item.uploaded_by_name || item.uploaded_by_email) && (
+                    <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                      Uploaded by:{' '}
+                      <span className="text-slate-600 font-medium">
+                        {item.uploaded_by_name ? `${item.uploaded_by_name} (${item.uploaded_by_email})` : item.uploaded_by_email}
+                      </span>
+                    </p>
+                  )}
 
                   <p className="text-xs text-slate-600 mt-3 line-clamp-3 leading-relaxed">
                     {item.abstract}
@@ -483,7 +453,16 @@ export default function CommonDashboard() {
 
             {selectedPaper.authors?.length > 0 && (
               <p className="text-xs text-slate-500">
-                <span className="font-semibold text-slate-700">Authors:</span> {selectedPaper.authors.join(', ')}
+                <span className="font-semibold text-slate-700">Paper Authors:</span> {selectedPaper.authors.join(', ')}
+              </p>
+            )}
+
+            {(selectedPaper.uploaded_by_name || selectedPaper.uploaded_by_email) && (
+              <p className="text-xs text-slate-500">
+                <span className="font-semibold text-slate-700">Uploaded By:</span>{' '}
+                {selectedPaper.uploaded_by_name
+                  ? `${selectedPaper.uploaded_by_name} (${selectedPaper.uploaded_by_email})`
+                  : selectedPaper.uploaded_by_email}
               </p>
             )}
 

@@ -1,21 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import {
-  LayoutDashboard, Users, FileText, UserCog, Shield, Crown,
+  Users, FileText, Shield, Crown,
   Search, RefreshCw, Trash2, Edit3, X, Check, ChevronDown,
-  AlertCircle, Loader2, UserCheck, UserX, BookOpen, Database,
+  AlertCircle, Loader2, UserCheck, UserX, BookOpen,
 } from 'lucide-react';
 import { usersApi } from '../../api/users';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { User, UserRole } from '../../types';
 import toast from 'react-hot-toast';
 
-const navItems = [
-  { label: 'Dashboard',      href: '/admin',                icon: LayoutDashboard },
-  { label: 'Users',          href: '/admin/users',          icon: Users },
-  { label: 'Proposals',      href: '/admin/proposals',      icon: FileText },
-  { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
-  { label: 'Profile',        href: '/admin/profile',        icon: UserCog },
-];
+const navItems = getNavItemsForRole('admin');
 
 const roleConfig: Record<UserRole, { cls: string; icon: typeof Shield; label: string }> = {
   researcher:  { cls: 'badge-indigo',  icon: FileText, label: 'Researcher'  },

@@ -1,19 +1,19 @@
 <div align="center">
 
-# 🤖 AI-Based Research Proposal Evaluation System
+# 🤖 AI-Based Research Proposal Evaluation & R&D Discovery System
 
 <p align="center">
-  <strong>An Intelligent Human-in-the-Loop Decision Support System for Research Proposal Assessment</strong>
+  <strong>An Intelligent Human-in-the-Loop Decision Support &amp; Semantic Literature Platform for Research Proposals</strong>
 </p>
 
 <p align="center">
   <a href="#-key-features">Key Features</a> •
   <a href="#-system-architecture">Architecture</a> •
   <a href="#-tech-stack">Tech Stack</a> •
-  <a href="#-installation--getting-started">Getting Started</a> •
-  <a href="#-api-endpoint-reference">API Reference</a> •
   <a href="#-role-based-workflows">User Roles</a> •
-  <a href="#-directory-structure">Directory Structure</a>
+  <a href="#-directory-structure">Directory Structure</a> •
+  <a href="#-installation--getting-started">Getting Started</a> •
+  <a href="#-api-endpoint-reference">API Reference</a>
 </p>
 
 ---
@@ -28,10 +28,10 @@
 <br/>
 ![IEEE Standard](https://img.shields.io/badge/IEEE-Standard_Validation-00629B?style=for-the-badge&logo=ieee&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
-![Google Gemini](https://img.shields.io/badge/Google_Gemini-LLM-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google_Gemini-Multi--Model_LLM-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-Sentence--BERT-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![FAISS](https://img.shields.io/badge/FAISS-Vector_Search-00599C?style=for-the-badge&logo=facebook&logoColor=white)
-![License](https://img.shields.io/badge/License-Educational-orange?style=for-the-badge)
+![FAISS](https://img.shields.io/badge/FAISS-Chunked_Vector_Search-00599C?style=for-the-badge&logo=facebook&logoColor=white)
+![OpenAlex & arXiv](https://img.shields.io/badge/OpenAlex_%26_arXiv-Merged_Corpus-1E293B?style=for-the-badge)
 
 ---
 
@@ -39,75 +39,68 @@
 
 ## 📖 Project Overview
 
-Evaluating academic and industrial research proposals is traditionally a manual, time-intensive process requiring extensive domain expertise. As submission volumes grow, peer reviewers and funding committees face significant bottlenecks in assessing novelty, methodological rigor, budget feasibility, structural compliance, and overlap with existing literature.
+Evaluating academic and industrial research proposals is traditionally a manual, time-intensive process requiring extensive domain expertise. As submission volumes grow, peer reviewers and funding committees face bottlenecks in assessing novelty, methodological rigor, feasibility, IEEE structural compliance, and overlap with existing literature.
 
-The **AI-Based Research Proposal Evaluation System** solves this challenge by serving as an advanced **Human-in-the-Loop Decision Support Platform**. It integrates Natural Language Processing (NLP), Deep Learning semantic vector embeddings (**Sentence-BERT** & **FAISS**), Generative AI (**Google Gemini**), rule-based **IEEE Standard Format Validation**, and real-time **Researcher Notifications** to preprocess PDF research proposals, check structural compliance, detect similarity, score proposal dimensions, and assist reviewers and administrators.
+The **AI-Based Research Proposal Evaluation & R&D Discovery System** solves this by serving as an end-to-end **Human-in-the-Loop Decision Support & Semantic Paper Discovery Platform**. In Phase 2, the system pairs **chunked Sentence-BERT + persistent FAISS vector indexes** with a merged corpus of **OpenAlex**, **arXiv**, and **local white-paper PDFs**, adds a **4th Role-Based Access tier (`common_user`)** with a searchable **R&D Reference Library**, and provides resilient multi-model **Google Gemini** evaluation with one-click retry.
 
 > [!IMPORTANT]  
-> **Human-in-the-Loop Philosophy**: This platform is designed to assist and empower reviewers and administrators. It does **not** replace expert human judgment or make autonomous funding decisions.
+> **Human-in-the-Loop Philosophy**: This platform assists and empowers reviewers and administrators. It does **not** replace expert human judgment or make autonomous funding decisions.
 
 ---
 
 ## 🔥 Key Features
 
-- 📄 **Automated PDF Parsing & Extraction**: Uses PyMuPDF (`fitz`) and SpaCy text cleaning pipelines to dynamically ingest research documents and parse title, abstract, problem statement, methodology, expected outcomes, budget, and timeline.
-- 📘 **IEEE Standard Format Validation**: High-performance regex keyword validation engine checking uploaded PDF proposals against 8 IEEE Standard sections:
-  - IEEE Abstract
-  - IEEE Index Terms / Keywords
-  - IEEE Section I: Introduction & Motivation
-  - Problem Statement & Research Definition
-  - IEEE Section II: Literature Review / Related Work
-  - IEEE Section III: Proposed Methodology & System Architecture
-  - IEEE Section IV: Expected Outcomes & Discussion
-  - IEEE References & In-text Citations (`[1]`, `[2]`).
-- 🧬 **Sentence-BERT Semantic Embeddings**: Converts raw proposal text into high-dimensional dense vector embeddings using `sentence-transformers` (`all-MiniLM-L6-v2`) to capture deeper conceptual meaning beyond simple keyword searches.
-- 🔍 **Vector Similarity & Overlap Detection**: Powered by **FAISS** and Cosine Similarity to compare incoming proposals against previously stored proposals in MongoDB Atlas, flagging potential duplication or overlapping research.
-- 💡 **Google Gemini Multi-Criteria LLM Evaluator**: Generates structured, multi-dimensional scorecards assessing:
-  - 🌟 **Novelty & Innovation**
-  - 🔬 **Scientific Methodology**
-  - ⚡ **Feasibility & Execution Risk**
-  - 💰 **Budget Realism**
-  - 📈 **Potential Impact**
-  - 📝 **Qualitative Feedback** (Strengths, Weaknesses, Constructive Recommendations).
-- 🔔 **Real-Time Researcher Review Notifications**: Automatically notifies researchers when expert reviewers evaluate proposals, featuring an interactive Navbar notification bell, unread badge counter, dropdown popover, and one-click navigation to proposal detail views.
-- 📑 **Comprehensive PDF Report Generation**: Allows researchers, reviewers, and administrators to download full PDF evaluation reports containing Proposal Overview, AI Multi-Criteria Evaluation, Human Expert Review, Semantic Similarity Analysis, and IEEE Format Check results.
-- 👥 **Role-Based Access Control (RBAC)**: Custom dashboard interfaces engineered specifically for three distinct user roles (Researchers, Reviewers, Administrators).
-- 🔐 **Secure Auth & Self-Service Password Management**: JWT Bearer token authentication with bcrypt password hashing, auth state rehydration, and self-service password change endpoint.
-- 📊 **Dynamic Analytics Dashboards**: Interactive charts built with `Recharts` displaying evaluation metric breakdowns, score distributions, and proposal status transitions.
+- 📄 **Automated PDF Parsing, Author & Abstract Extraction**: Uses PyMuPDF (`fitz`) and text preprocessing (`preprocessing.py`) to extract full text, automatically isolate clean `Abstract` sections (stripping leading author/affiliation/email headers), and parse author lists from paper headers.
+- 📘 **IEEE Standard Format Validation**: Validates uploaded PDF proposals against 8 required IEEE sections (Abstract, Index Terms/Keywords, Introduction, Problem Statement, Literature Review, Methodology, Expected Outcomes, and References/in-text citations).
+- 🧬 **Chunked Sentence-BERT + Persistent FAISS Vector Search**:
+  - Splits long documents into overlapping 180-word chunks (`all-MiniLM-L6-v2`, 384 dimensions) so semantic meaning is preserved beyond single-vector token limits.
+  - Maintains two persistent disk-backed `faiss.IndexFlatIP` cosine indexes (`proposals_index.faiss` and `papers_index.faiss` in `backend/models_saved/`).
+  - Combines chunk-level semantic similarity with keyword overlap and domain boosting to compare new submissions against **both** previously submitted proposals **and** published white papers.
+- 📚 **Merged OpenAlex, arXiv & White-Paper Knowledge Base**:
+  - Pre-seeded with a multi-domain baseline corpus (`dataset/seed_papers.json`) covering AI/ML, Healthcare, Cybersecurity, IoT, Blockchain, Quantum Computing, Energy, and Cloud.
+  - Admins can import live papers from **OpenAlex** and **arXiv** APIs, upload custom **White Paper PDFs**, and rebuild FAISS indexes directly from `/admin/knowledge-base` or `backend/seed_papers.py`.
+- 🔎 **R&D Reference Library & Common User Portal (`/library`)**:
+  - Semantic search powered by FAISS across OpenAlex/arXiv papers, uploaded white papers, and publicly approved R&D proposals.
+  - Full paper reading modal with clean abstract, extracted paper authors, **Uploaded By** name/email attribution, full content preview, one-click IEEE & BibTeX citation copy, personal **Saved Papers** reading list (`/library/bookmarks`), and PDF view/download controls.
+- 💡 **Resilient Multi-Model Google Gemini Evaluator**:
+  - Generates structured multi-criteria scorecards (Novelty, Methodology, Feasibility, Clarity, Strengths, Weaknesses, Suggestions, and Recommendation).
+  - Reloads `GEMINI_API_KEY` dynamically from `backend/.env`, falls back across 5 active Flash / Flash-Lite models (`gemini-3.5-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash` → `gemini-2.5-flash-lite`) with 25-second timeouts on `429` quota errors, and provides an **Evaluate Again** button across all failure views.
+- 📥 **Authenticated PDF Paper Access & Evaluation Reports**: Reviewers, Researchers, Admins, and Common Users (for approved/public papers) can view or download original PDFs via JWT-protected endpoints alongside client-side PDF evaluation reports (`generateReport.ts`).
+- 👥 **4-Role Access Control (RBAC)**: Custom dashboards and strict backend guards for **Researchers**, **Reviewers**, **Common Users**, and **Administrators** across 28 standardized R&D domains.
+- 🔔 **Real-Time Researcher Review Notifications**: Notifies researchers in the navbar bell popover as soon as expert reviewers submit evaluations.
 
 ---
 
 ## 🏗️ System Architecture
 
 ```text
-[ Researcher / User ] ──► Upload PDF Proposal
-                                │
-                                ▼
-        ┌───────────────────────────────────────────┐
-        │        FastAPI Backend Processing         │
-        └───────────────────────────────────────────┘
-                                │
-         ┌─────────────────────┼─────────────────────┐
-         │                     │                     │
-         ▼                     ▼                     ▼
- [ PyMuPDF & SpaCy ]   [ IEEE Validator ]    [ Sentence-BERT ]
-Text Extraction & NLP  8-Section IEEE Check  Dense Vector Embeddings
-         │                     │                     │
-         ▼                     ▼                     ▼
-[ Google Gemini AI ]  [ PDF Report Engine ] [ FAISS Vector Index ]
-Multi-criteria LLM    Comprehensive Reports Cosine Similarity Check
-         │                     │                     │
-         └─────────────────────┼─────────────────────┘
-                                │
-                                ▼
-                       [ MongoDB Atlas ]
-          Stored Proposals, Reviews & Notifications
-                                │
-                                ▼
-        ┌───────────────────────────────────────────┐
-        │   Role-Based React + TypeScript Frontend  │
-        │   (Researcher | Reviewer | Admin Views)   │
-        └───────────────────────────────────────────┘
+[ Researcher ] ──► Upload PDF Proposal       [ Admin ] ──► Ingest OpenAlex / arXiv / White Paper PDFs
+                        │                                                 │
+                        ▼                                                 ▼
+        ┌─────────────────────────────────────────────────────────────────────────┐
+        │                      FastAPI Backend Processing                         │
+        └─────────────────────────────────────────────────────────────────────────┘
+                        │                                                 │
+         ┌──────────────┼──────────────────────┐                          ▼
+         ▼              ▼                      ▼                [ Reference Corpus ]
+ [ PyMuPDF & NLP ] [ IEEE Validator ] [ Chunked Sentence-BERT ]   MongoDB + FAISS
+ Text, Authors &   8-Section Check    384-d Overlapping Chunks    (papers_index.faiss)
+ Clean Abstract         │                      │                          │
+         │              │                      └──────────┬───────────────┘
+         ▼              │                                 ▼
+[ Multi-Model Gemini ]  │                      [ Dual FAISS IndexFlatIP ]
+ Fallback + Retry       │                      Internal + Literature Match
+         │              │                                 │
+         └──────────────┴────────────────┬────────────────┘
+                                         ▼
+                                [ MongoDB Atlas ]
+                Proposals, Reference Papers, Bookmarks, Users & Notifications
+                                         │
+                                         ▼
+        ┌─────────────────────────────────────────────────────────────────────────┐
+        │               Role-Based React + TypeScript Frontend                    │
+        │  ( Researcher | Reviewer | Common User Library | Admin + KnowledgeBase ) │
+        └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -118,47 +111,50 @@ Multi-criteria LLM    Comprehensive Reports Cosine Similarity Check
 | Technology | Role |
 | :--- | :--- |
 | **Python 3.11+** | Core Backend Programming Language |
-| **FastAPI 0.139+** | High-performance Asynchronous REST API Framework |
-| **Google Gemini API** | Large Language Model (LLM) for Deep Qualitative Proposal Evaluation |
-| **IEEE Standard Engine** | Rule-Based Regex Validator for IEEE Section & Citation Compliance |
-| **Sentence-Transformers** | Sentence-BERT model (`all-MiniLM-L6-v2`) for Semantic Embeddings |
-| **FAISS & Scikit-Learn** | Fast Vector Indexing & Cosine Similarity Computation |
-| **PyMuPDF & SpaCy** | PDF Document Parsing, Text Extraction, and NLP Preprocessing |
-| **MongoDB Atlas (Motor / PyMongo)** | Cloud NoSQL Database for Proposals, Users, Reviews & Notifications |
-| **Passlib & Python-Jose** | Password Hashing (Bcrypt) & JWT Token Authentication |
+| **FastAPI 0.139+** | Asynchronous REST API Framework |
+| **Google Gemini API** | Multi-Model LLM Evaluation with Fallback & Retry |
+| **Sentence-Transformers** | `all-MiniLM-L6-v2` (384-d) Chunked Semantic Embeddings |
+| **FAISS (`faiss-cpu`)** | Persistent `IndexFlatIP` Cosine Vector Indexes (`proposals` & `papers`) |
+| **OpenAlex & arXiv APIs** | External Multi-Domain Research & White Paper Corpus Ingestion |
+| **PyMuPDF (`fitz`)** | PDF Parsing, Text, Author & Abstract Extraction |
+| **IEEE Standard Engine** | Rule-Based 8-Section & Citation Compliance Validator |
+| **MongoDB Atlas (`pymongo`)** | Storage for Proposals, Reference Papers, Bookmarks, Users & Notifications |
+| **Passlib & Python-Jose** | Bcrypt Password Hashing & JWT Bearer Authentication |
 
 ### Frontend Application
 | Technology | Role |
 | :--- | :--- |
-| **React 19** | Modern Component-based UI Library |
-| **TypeScript 5.8+** | Type-safe Application Development |
-| **Vite 5+** | Next-generation Frontend Tooling & Fast HMR |
-| **Tailwind CSS 3.4+** | Utility-first Modern Responsive Styling System |
-| **Recharts** | Interactive Analytics & Evaluation Data Visualization |
-| **Lucide React** | Sleek & Consistent Iconography |
-| **jsPDF & jsPDF-AutoTable** | Client-Side PDF Evaluation Report Generator |
-| **React Hot Toast** | Real-time User Notification System |
-| **Axios** | HTTP Client for API Communications |
+| **React 19 + TypeScript** | Type-safe Component-based UI |
+| **Vite 5+** | Frontend Build Tooling & HMR |
+| **Tailwind CSS 3.4+** | Responsive Styling System |
+| **Recharts** | Analytics & Similarity Visualizations |
+| **Lucide React** | Consistent Iconography |
+| **React Hot Toast** | Real-Time Toast Notifications |
+| **Axios** | HTTP Client with 60s Timeout & JWT Interceptors |
 
 ---
 
 ## 👥 Role-Based Workflows
 
-### 🔬 1. Researcher Dashboard
-- **Proposal Submission**: Upload research proposal PDFs along with metadata (Title, Domain).
-- **IEEE Format Inspection**: View real-time IEEE Standard Format compliance breakdown (sections found, missing required headings, citation checks).
-- **Track Status & Notifications**: Monitor proposal lifecycle and receive instant navbar notifications when reviewers submit evaluations.
-- **AI Score & Download Reports**: Access multi-criteria scorecards, similarity score alerts, reviewer scores, and export PDF evaluation reports.
+### 🔬 1. Researcher (`/researcher`)
+- **Upload Proposal**: Submit PDFs across 28 standardized R&D domains (including AI, ML, NLP, Computer Vision, Blockchain, Quantum Computing, Cybersecurity, Healthcare AI, IoT, Cloud, Renewable Energy, FinTech, and more).
+- **IEEE Format & Similarity Insights**: Inspect section-level compliance alongside combined FAISS similarity matches (internal proposals + external literature).
+- **Evaluate Again & Downloads**: Retry failed Gemini evaluations in one click, view/download original proposal PDFs, export full evaluation reports, and explore `/library`.
 
-### 🧑‍⚖️ 2. Reviewer Dashboard
-- **Assigned Proposals**: Access proposals submitted for peer review.
-- **IEEE Format & Similarity Insight**: Inspect IEEE structural validation alongside Sentence-BERT similarity match percentages.
-- **Human Assessment**: Submit final reviewer scores, qualitative notes, decision recommendations, and revision requests.
+### 🧑‍⚖️ 2. Reviewer (`/reviewer`)
+- **Proposals for Review**: Filter AI-evaluated proposals by status and domain (`All Domains` synchronized across all roles).
+- **Original PDF Access**: View inline or download the researcher's submitted PDF directly from the review screen or table.
+- **Human Assessment**: Review AI scores, similarity matches, and IEEE validation before submitting expert scores, qualitative comments, and final decisions.
 
-### 👨‍💼 3. Administrator Dashboard
-- **Executive Analytics**: Global project status tracking, average evaluation scores, and domain breakdowns.
-- **Proposal Management & Format Filtering**: Filter proposals by AI status, review status, or IEEE Format Issues (`All`, `Valid`, `Issues`).
-- **User Management**: View system users, assign role permissions (`Researcher`, `Reviewer`, `Admin`), update status (`Active`, `Inactive`), or remove accounts.
+### 📚 3. Common User (`/library`)
+- **Semantic R&D Discovery**: Search merged OpenAlex/arXiv white papers, uploaded white-paper PDFs, and publicly approved R&D proposals using FAISS semantic search.
+- **Paper Reading & Citations**: Read clean extracted abstracts, paper authors, uploader attribution, and full content previews; copy IEEE or BibTeX citations; view/download PDFs; and save items to **Saved Papers** (`/library/bookmarks`).
+- **Privacy Guard**: Blocked from private, pending, or unapproved internal proposals and admin/evaluation endpoints.
+
+### 👨‍💼 4. Administrator (`/admin`)
+- **Analytics & Proposal Management**: Monitor AI/human review metrics, toggle public visibility (`Publish to Library`), recalculate FAISS similarity on existing proposals, and delete proposals/users.
+- **User Management**: Filter and manage accounts across all 4 roles (`researcher`, `reviewer`, `common_user`, `admin`).
+- **FAISS Knowledge Base (`/admin/knowledge-base`)**: Inspect FAISS vector/chunk counts, ingest papers live from OpenAlex or arXiv, upload local white-paper PDFs, and rebuild FAISS indexes.
 
 ---
 
@@ -166,33 +162,37 @@ Multi-criteria LLM    Comprehensive Reports Cosine Similarity Check
 
 ```text
 AI-RD-Evaluation-System/
-├── backend/                      # FastAPI Python Backend
-│   ├── app/                      # Main Application Package
-│   │   ├── config/               # Database Connection & App Environment Settings
-│   │   ├── dependencies/         # JWT Auth Guards & Role-Based Permissions
-│   │   ├── ml/                   # Sentence-BERT Embedding & FAISS Vector Engine
-│   │   ├── routes/               # API Routers (Auth, Proposal, Evaluation, Notifications, Users)
-│   │   ├── schemas/              # Pydantic Request & Response Data Schemas
-│   │   ├── services/             # Gemini AI, IEEE Format Checker, Notifications & Proposal Services
-│   │   ├── utils/                # PDF Extraction & SpaCy Text Preprocessing
-│   │   └── main.py               # FastAPI Application Entrypoint
-│   ├── create_admin.py           # Admin Account Initialization Script
-│   ├── requirements.txt          # Python Dependencies
-│   └── .env                      # Backend Environment Variables
-├── frontend/                     # React + TypeScript Frontend
-│   ├── src/                      # Frontend Application Source Code
-│   │   ├── api/                  # Axios API Clients (Auth, Proposals, Evaluation, Notifications, Users)
-│   │   ├── components/           # Reusable UI Components (Navbar, NotificationBell, Cards, Modals)
-│   │   ├── context/              # React Context (Auth State)
-│   │   ├── pages/                # Role-Based Page Views (Admin, Reviewer, Researcher, Public, 404)
-│   │   ├── utils/                # Client PDF Report Generator (`generateReport.ts`) & Formatters
-│   │   └── App.tsx               # Main Application Router
-│   ├── package.json              # Node.js Dependencies & Scripts
-│   ├── tailwind.config.js        # Tailwind CSS Configuration
-│   └── vite.config.ts            # Vite Build Tool Configuration
-├── dataset/                      # Sample Proposals & Research Data
-├── documentation/                # Architecture Diagrams & Project Specs
-└── README.md                     # Root Project Documentation
+├── backend/
+│   ├── app/
+│   │   ├── config/               # MongoDB Atlas collections & Pydantic settings
+│   │   ├── dependencies/         # JWT auth guards (require_role, require_roles)
+│   │   ├── ml/                   # Persistent FAISSVectorStore (faiss.py)
+│   │   ├── models/               # User & Proposal models
+│   │   ├── routes/               # auth, proposal, evaluation, library, users, notification
+│   │   ├── schemas/              # Pydantic request/response schemas
+│   │   ├── services/             # Gemini fallback evaluator, FAISS similarity, OpenAlex/arXiv ingestion, IEEE check, NLP preprocessing
+│   │   └── main.py               # FastAPI entrypoint
+│   ├── models_saved/             # Persisted FAISS indexes (*.faiss) & chunk metadata (*_meta.json)
+│   ├── tests/                    # Unit tests (test_phase2_faiss_and_rbac.py)
+│   ├── uploads/                  # Stored proposal PDFs & uploaded white-paper PDFs
+│   ├── create_admin.py           # Admin account creation script
+│   ├── seed_papers.py            # CLI script to seed papers & rebuild FAISS indexes
+│   └── requirements.txt          # Python dependencies
+├── frontend/
+│   ├── src/
+│   │   ├── api/                  # Axios clients (auth, proposals, evaluations, library, notifications, users)
+│   │   ├── components/           # Layout (Sidebar, Navbar), EvaluationCard, SimilarityCard, ProposalCard/Table, Modal, ErrorState
+│   │   ├── constants/            # Shared RESEARCH_DOMAINS (domains.ts) & role navigation (navigation.ts)
+│   │   ├── context/              # AuthContext
+│   │   ├── pages/                # admin/ (incl. KnowledgeBase), researcher/, reviewer/, common/ (CommonDashboard, SavedPapers), public/, shared/
+│   │   ├── routes/               # ProtectedRoute & RoleProtectedRoute
+│   │   ├── types/                # Shared TypeScript interfaces
+│   │   └── utils/                # Authenticated PDF downloader (downloadFile.ts), PDF report generator (generateReport.ts), JWT & format helpers
+│   └── package.json
+├── dataset/
+│   └── seed_papers.json          # Curated multi-domain OpenAlex & arXiv baseline papers
+├── documentation/                # Architecture, API, Database, SRS & Workflow docs
+└── README.md
 ```
 
 ---
@@ -200,42 +200,27 @@ AI-RD-Evaluation-System/
 ## 🚀 Installation & Getting Started
 
 ### Prerequisites
-- **Python**: Version 3.11 or higher
-- **Node.js**: Version 18.x or higher (with `npm`)
-- **MongoDB**: Active MongoDB Atlas Cluster or local MongoDB instance
-- **Google Gemini API Key**: API key for Gemini LLM access
-
----
+- **Python**: 3.11+
+- **Node.js**: 18.x+ (with `npm`)
+- **MongoDB**: Active MongoDB Atlas cluster or local MongoDB instance
+- **Google Gemini API Key**: Key from [Google AI Studio](https://aistudio.google.com/apikey)
 
 ### 1. Backend Setup
 
-1. **Navigate to backend directory**:
-   ```bash
+1. **Navigate to `backend/` and create/activate a virtual environment**:
+   ```powershell
    cd backend
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
    ```
-
-2. **Create and activate a virtual environment**:
-   - *Windows (PowerShell)*:
-     ```powershell
-     python -m venv venv
-     .\venv\Scripts\Activate.ps1
-     ```
-   - *Linux / macOS*:
-     ```bash
-     python3 -m venv venv
-     source venv/bin/activate
-     ```
-
-3. **Install Dependencies**:
-   ```bash
+2. **Install dependencies**:
+   ```powershell
    pip install -r requirements.txt
    ```
-
-4. **Configure Environment Variables**:
-   Create a `.env` file in the `backend/` directory:
+3. **Configure `backend/.env`**:
    ```env
    APP_NAME="AI-RD Proposal Evaluation System"
-   APP_VERSION="1.0.0"
+   APP_VERSION="2.0.0"
    DEBUG=True
    HOST="127.0.0.1"
    PORT=8000
@@ -246,43 +231,39 @@ AI-RD-Evaluation-System/
    ACCESS_TOKEN_EXPIRE_MINUTES=60
    GEMINI_API_KEY="your_google_gemini_api_key"
    ```
-
-5. **Initialize Admin User**:
-   ```bash
+4. **Initialize Admin & Seed Reference Papers + FAISS Indexes**:
+   ```powershell
    python create_admin.py
+   python seed_papers.py --rebuild
    ```
-
-6. **Start Backend Server**:
-   ```bash
+   *(Optional: ingest extra live papers immediately, e.g. `python seed_papers.py --openalex "quantum computing" --limit 20`)*
+5. **Start Backend Server**:
+   ```powershell
    uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
    ```
-   The backend interactive Swagger documentation will be available at `http://127.0.0.1:8000/docs`.
-
----
+   Swagger docs: `http://127.0.0.1:8000/docs`
+6. **Run Backend Unit Tests**:
+   ```powershell
+   python -m unittest discover -s tests -v
+   ```
 
 ### 2. Frontend Setup
 
-1. **Navigate to frontend directory**:
-   ```bash
+1. **Navigate to `frontend/` and install dependencies**:
+   ```powershell
    cd frontend
-   ```
-
-2. **Install Node dependencies**:
-   ```bash
    npm install
    ```
-
-3. **Configure Environment Variables**:
-   Create a `.env` file in the `frontend/` directory:
+2. **Configure `frontend/.env`**:
    ```env
    VITE_API_BASE_URL=http://127.0.0.1:8000
    ```
-
-4. **Start Vite Development Server**:
-   ```bash
+3. **Start Development Server or Build**:
+   ```powershell
    npm run dev
+   npm run build
    ```
-   Open `http://localhost:5173` in your browser.
+   Open `http://localhost:5173`.
 
 ---
 
@@ -290,34 +271,44 @@ AI-RD-Evaluation-System/
 
 | Method | Endpoint | Description | Auth Required |
 | :--- | :--- | :--- | :---: |
-| `POST` | `/auth/register` | Register a new user account (`researcher`, `reviewer`, `admin`) | ❌ |
-| `POST` | `/auth/login` | Authenticate user & obtain JWT Access Token | ❌ |
-| `POST` | `/auth/change-password` | Update logged-in user account password | ✅ |
-| `POST` | `/proposal/upload` | Upload PDF proposal & parse content + IEEE check + Similarity + AI evaluation | ✅ (Researcher) |
+| `POST` | `/auth/register` | Register user (`researcher`, `reviewer`, `common_user`, `admin`) | ❌ |
+| `POST` | `/auth/login` | Authenticate user & obtain JWT token | ❌ |
+| `POST` | `/auth/change-password` | Update logged-in user password | ✅ |
+| `POST` | `/proposal/upload` | Upload PDF, parse text, run IEEE check, FAISS similarity & Gemini evaluation | ✅ (Researcher) |
 | `GET` | `/proposal/all` | List all proposals | ✅ (Admin / Reviewer) |
-| `GET` | `/proposal/my-proposals` | List logged-in researcher's own proposals | ✅ (Researcher) |
-| `GET` | `/proposal/{id}` | Fetch proposal details by ID | ✅ |
-| `POST` | `/proposal/{id}/evaluate` | Re-evaluate AI model for single proposal | ✅ |
-| `DELETE` | `/proposal/{id}` | Delete proposal document & PDF file | ✅ (Admin) |
-| `POST` | `/evaluation/{id}/review` | Submit human reviewer score & decision (Triggers notification) | ✅ (Reviewer / Admin) |
-| `GET` | `/notifications/my-notifications` | Fetch user notifications & unread counter | ✅ |
+| `GET` | `/proposal/my-proposals` | List logged-in researcher's proposals | ✅ (Researcher) |
+| `GET` | `/proposal/{id}` | Fetch proposal details (sanitized public-only access for `common_user`) | ✅ |
+| `GET` | `/proposal/{id}/download` | View (`?inline=true`) or download original proposal PDF | ✅ |
+| `POST` | `/proposal/{id}/evaluate` | Retry/re-run multi-model Gemini AI evaluation | ✅ (Non-Common) |
+| `POST` | `/proposal/{id}/recalculate-similarity` | Re-run chunked FAISS similarity search for an existing proposal | ✅ (Non-Common) |
+| `PATCH` | `/proposal/{id}/visibility` | Publish or unpublish proposal in the R&D Reference Library | ✅ (Admin / Owner) |
+| `DELETE` | `/proposal/{id}` | Delete proposal, PDF file, and remove from FAISS | ✅ (Admin) |
+| `POST` | `/evaluation/{id}/review` | Submit expert review score & decision (triggers notification) | ✅ (Reviewer / Admin) |
+| `GET` | `/library/papers` | List/filter OpenAlex, arXiv, local white papers & public proposals | ✅ |
+| `GET` | `/library/search` | Run FAISS semantic search across merged papers & public proposals | ✅ |
+| `GET` | `/library/papers/{id}` | Get paper details, clean abstract, authors, uploader & preview | ✅ |
+| `GET` | `/library/papers/{id}/download` | View or download PDF for local white papers & approved proposals | ✅ |
+| `GET/POST/DELETE` | `/library/bookmarks` | List, add, or remove papers in personal reading list | ✅ |
+| `GET` | `/library/stats` | Get corpus counts and FAISS index statistics | ✅ |
+| `POST` | `/library/ingest/openalex` | Fetch & index papers from OpenAlex API | ✅ (Admin) |
+| `POST` | `/library/ingest/arxiv` | Fetch & index preprints/white papers from arXiv API | ✅ (Admin) |
+| `POST` | `/library/ingest/pdf` | Upload white-paper PDF & index in MongoDB + FAISS | ✅ (Admin) |
+| `POST` | `/library/reindex` | Rebuild `proposals` and `papers` FAISS indexes from MongoDB | ✅ (Admin) |
+| `DELETE` | `/library/papers/{id}` | Delete reference paper from MongoDB & FAISS | ✅ (Admin) |
+| `GET` | `/notifications/my-notifications` | Fetch notifications & unread count | ✅ |
 | `PUT` | `/notifications/{id}/read` | Mark single notification as read | ✅ |
-| `PUT` | `/notifications/mark-all-read` | Mark all notifications as read for current user | ✅ |
-| `GET` | `/users/` | List all system users | ✅ (Admin) |
-| `GET` | `/users/{id}` | Fetch single user details | ✅ (Admin) |
-| `PATCH` | `/users/{id}` | Update user role (`researcher`, `reviewer`, `admin`), status, or name | ✅ (Admin) |
-| `DELETE` | `/users/{id}` | Delete user account (restricted for self-deletion) | ✅ (Admin) |
-| `GET` | `/health` | Server Health Status Check | ❌ |
-| `GET` | `/` | API Root Welcome Message | ❌ |
+| `PUT` | `/notifications/mark-all-read` | Mark all notifications as read | ✅ |
+| `GET/PATCH/DELETE` | `/users/` & `/users/{id}` | List, update role/status/name, or delete users | ✅ (Admin) |
+| `GET` | `/health` & `/` | Server health check & root status | ❌ |
 
 ---
 
 ## 🛡️ License
 
-This project is developed for educational and academic research purposes as a Final Year Project.
+Developed for educational and academic research purposes as a Final Year Project.
 
 ---
 
 <div align="center">
-  <p>Built with ❤️ using FastAPI, React, Sentence-BERT, IEEE Standard Validation & Google Gemini AI</p>
+  <p>Built with ❤️ using FastAPI, React, Sentence-BERT, FAISS, OpenAlex/arXiv, IEEE Validation &amp; Google Gemini AI</p>
 </div>

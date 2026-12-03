@@ -9,23 +9,19 @@ import ErrorState from '../../components/ui/ErrorState';
 import RecommendationBadge from '../../components/ui/RecommendationBadge';
 import FormatCheckCard from '../../components/proposals/FormatCheckCard';
 import { proposalsApi } from '../../api/proposals';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { Proposal } from '../../types';
 import { formatDate } from '../../utils/format';
 import { generateProposalReport } from '../../utils/generateReport';
 import { fetchAuthenticatedPdf } from '../../utils/downloadFile';
 import toast from 'react-hot-toast';
 import {
-  FileText, Upload, LayoutDashboard, User,
+  FileText,
   ChevronLeft, Calendar, Globe, Mail, Hash,
-  Brain, Search, AlignLeft, UserCheck, CheckCircle2, Download, ExternalLink,
+  Brain, Search, AlignLeft, UserCheck, CheckCircle2, Download, ExternalLink, RefreshCw, AlertTriangle,
 } from 'lucide-react';
 
-const navItems = [
-  { label: 'Dashboard',       href: '/researcher',           icon: LayoutDashboard },
-  { label: 'Upload Proposal', href: '/researcher/upload',    icon: Upload },
-  { label: 'My Proposals',    href: '/researcher/proposals', icon: FileText },
-  { label: 'Profile',         href: '/researcher/profile',   icon: User },
-];
+const navItems = getNavItemsForRole('researcher');
 
 type Tab = 'overview' | 'evaluation' | 'similarity' | 'human-review' | 'text';
 
@@ -36,6 +32,7 @@ export default function ProposalDetail() {
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState<string | null>(null);
   const [tab, setTab]           = useState<Tab>('overview');
+  const [reEvaluating, setReEvaluating] = useState(false);
 
   const load = () => {
     if (!id) return;
@@ -48,6 +45,24 @@ export default function ProposalDetail() {
   };
 
   useEffect(load, [id]);
+
+  const handleReEvaluate = async () => {
+    if (!proposal) return;
+    setReEvaluating(true);
+    try {
+      const updated = await proposalsApi.reEvaluateProposal(proposal._id);
+      setProposal(updated);
+      if (updated.evaluation?.error) {
+        toast.error('Evaluation failed again. Please check the error message.');
+      } else {
+        toast.success('Proposal evaluated successfully!');
+      }
+    } catch {
+      toast.error('Failed to re-evaluate proposal.');
+    } finally {
+      setReEvaluating(false);
+    }
+  };
 
   const tabs: { id: Tab; label: string; icon: typeof Brain; dot?: boolean }[] = [
     { id: 'overview',      label: 'Overview',        icon: Hash },
@@ -146,11 +161,25 @@ export default function ProposalDetail() {
           </div>
 
           {/* Tab content */}
-          {tab === 'overview'     && <OverviewTab proposal={proposal} />}
-          {tab === 'evaluation'   && proposal.evaluation && (
-            proposal.evaluation.error
-              ? <ErrorState title="Evaluation Failed" message={proposal.evaluation.error} />
-              : <EvaluationCard evaluation={proposal.evaluation} />
+          {tab === 'overview'     && (
+            <OverviewTab
+              proposal={proposal}
+              onReEvaluate={handleReEvaluate}
+              reEvaluating={reEvaluating}
+            />
+          )}
+          {tab === 'evaluation'   && (
+            proposal.evaluation?.error || !proposal.evaluation
+              ? (
+                <ErrorState
+                  title="Evaluation Failed"
+                  message={proposal.evaluation?.error || 'No AI evaluation data was generated for this proposal.'}
+                  onRetry={handleReEvaluate}
+                  retryLabel="Evaluate Again"
+                  retrying={reEvaluating}
+                />
+              )
+              : <EvaluationCard evaluation={proposal.evaluation} onRetry={handleReEvaluate} retrying={reEvaluating} />
           )}
           {tab === 'similarity'   && (
             <SimilarityCard matches={proposal.similarity} highestScore={proposal.similarity_score} />
@@ -177,7 +206,15 @@ export default function ProposalDetail() {
   );
 }
 
-function OverviewTab({ proposal }: { proposal: Proposal }) {
+function OverviewTab({
+  proposal,
+  onReEvaluate,
+  reEvaluating,
+}: {
+  proposal: Proposal;
+  onReEvaluate: () => void;
+  reEvaluating: boolean;
+}) {
   const hasHumanReview = !!proposal.human_review;
   const hr = proposal.human_review;
 
@@ -274,7 +311,23 @@ function OverviewTab({ proposal }: { proposal: Proposal }) {
             </div>
           </div>
         ) : (
-          <div className="card p-6 text-center text-slate-400 text-sm">No AI evaluation data</div>
+          <div className="card p-6 text-center border-rose-100">
+            <AlertTriangle className="w-6 h-6 text-rose-500 mx-auto mb-2" />
+            <p className="text-sm font-semibold text-slate-700">
+              {proposal.evaluation?.error ? 'AI Evaluation Failed' : 'No AI evaluation data'}
+            </p>
+            <p className="text-xs text-slate-400 mt-1 mb-4">
+              {proposal.evaluation?.error ? 'You can retry AI evaluation below.' : 'Run AI evaluation for this proposal.'}
+            </p>
+            <button
+              onClick={onReEvaluate}
+              disabled={reEvaluating}
+              className="btn-primary text-xs py-2 px-4 mx-auto"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${reEvaluating ? 'animate-spin' : ''}`} />
+              {reEvaluating ? 'Evaluating…' : 'Evaluate Again'}
+            </button>
+          </div>
         )}
 
         {/* Human review scores quick view */}

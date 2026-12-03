@@ -5,20 +5,16 @@ import StatCard from '../../components/ui/StatCard';
 import ProposalCard from '../../components/proposals/ProposalCard';
 import EmptyState from '../../components/ui/EmptyState';
 import { proposalsApi } from '../../api/proposals';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { Proposal } from '../../types';
 import {
   CheckSquare, Clock, FileText, BarChart2,
-  LayoutDashboard, User, BookOpen, UserCheck,
+  UserCheck,
   Brain, TrendingUp, AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
-const navItems = [
-  { label: 'Dashboard',            href: '/reviewer',           icon: LayoutDashboard },
-  { label: 'Proposals for Review', href: '/reviewer/proposals', icon: BookOpen },
-  { label: 'R&D Library',          href: '/library',            icon: FileText },
-  { label: 'Profile',              href: '/reviewer/profile',   icon: User },
-];
+const navItems = getNavItemsForRole('reviewer');
 
 export default function ReviewerDashboard() {
   const [proposals, setProposals] = useState<Proposal[]>([]);

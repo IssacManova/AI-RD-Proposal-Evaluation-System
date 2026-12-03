@@ -6,15 +6,12 @@ import EmptyState from '../../components/ui/EmptyState';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorState from '../../components/ui/ErrorState';
 import { proposalsApi } from '../../api/proposals';
+import { mergeResearchDomains } from '../../constants/domains';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { Proposal } from '../../types';
-import { FileText, Upload, LayoutDashboard, User, Search, Filter } from 'lucide-react';
+import { FileText, Upload, Search, Filter } from 'lucide-react';
 
-const navItems = [
-  { label: 'Dashboard',       href: '/researcher',          icon: LayoutDashboard },
-  { label: 'Upload Proposal', href: '/researcher/upload',   icon: Upload },
-  { label: 'My Proposals',    href: '/researcher/proposals', icon: FileText },
-  { label: 'Profile',         href: '/researcher/profile',  icon: User },
-];
+const navItems = getNavItemsForRole('researcher');
 
 export default function MyProposals() {
   const [proposals, setProposals] = useState<Proposal[]>([]);
@@ -45,7 +42,7 @@ export default function MyProposals() {
     setFiltered(list);
   }, [search, domain, status, proposals]);
 
-  const domains = [...new Set(proposals.map((p) => p.domain))];
+  const domains = mergeResearchDomains(proposals.map((p) => p.domain));
 
   return (
     <DashboardLayout items={navItems} role="researcher" pageTitle="My Proposals">

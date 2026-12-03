@@ -95,28 +95,37 @@ export default function Sidebar({ items, role, onCollapse }: Props) {
 
       {/* Nav items */}
       <nav className="flex-1 px-2 py-2 space-y-0.5 overflow-y-auto scrollbar-hide">
-        {items.map(({ label, href, icon: Icon }) => {
-          const active = location.pathname === href || location.pathname.startsWith(href + '/');
-          return (
-            <Link
-              key={href}
-              to={href}
-              title={collapsed ? label : undefined}
-              className={`
-                ${active ? 'nav-item-active' : 'nav-item-inactive'}
-                ${collapsed ? 'justify-center px-0' : ''}
-                group relative
-              `}
-            >
-              <Icon className="w-4 h-4 flex-shrink-0" />
-              {!collapsed && <span>{label}</span>}
-              {/* Active indicator dot */}
-              {active && collapsed && (
-                <span className="absolute right-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-primary-300" />
-              )}
-            </Link>
+        {(() => {
+          const matching = items.filter(
+            (it) =>
+              location.pathname === it.href ||
+              location.pathname.startsWith(it.href + '/'),
           );
-        })}
+          const bestMatchHref = matching.sort((a, b) => b.href.length - a.href.length)[0]?.href;
+
+          return items.map(({ label, href, icon: Icon }) => {
+            const active = href === bestMatchHref;
+            return (
+              <Link
+                key={href}
+                to={href}
+                title={collapsed ? label : undefined}
+                className={`
+                  ${active ? 'nav-item-active' : 'nav-item-inactive'}
+                  ${collapsed ? 'justify-center px-0' : ''}
+                  group relative
+                `}
+              >
+                <Icon className="w-4 h-4 flex-shrink-0" />
+                {!collapsed && <span>{label}</span>}
+                {/* Active indicator dot */}
+                {active && collapsed && (
+                  <span className="absolute right-1 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-primary-300" />
+                )}
+              </Link>
+            );
+          });
+        })()}
       </nav>
 
       {/* Bottom */}

@@ -4,28 +4,19 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import StatCard from '../../components/ui/StatCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { libraryApi } from '../../api/library';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { LibraryItem, LibraryStats } from '../../types';
 import {
   BookOpen,
   Database,
-  FileText,
   Globe,
   Layers,
-  LayoutDashboard,
   RefreshCw,
   Trash2,
   Upload,
-  UserCog,
-  Users,
 } from 'lucide-react';
 
-const navItems = [
-  { label: 'Dashboard',      href: '/admin',                icon: LayoutDashboard },
-  { label: 'Users',          href: '/admin/users',          icon: Users },
-  { label: 'Proposals',      href: '/admin/proposals',      icon: FileText },
-  { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
-  { label: 'Profile',        href: '/admin/profile',        icon: UserCog },
-];
+const navItems = getNavItemsForRole('admin');
 
 export default function KnowledgeBase() {
   const [stats, setStats] = useState<LibraryStats | null>(null);

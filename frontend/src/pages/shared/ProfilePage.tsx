@@ -3,40 +3,13 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import Modal from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../api/auth';
-import { FileText, LayoutDashboard, Upload, User, Mail, Shield, KeyRound, Eye, EyeOff, LogOut, Loader2, BookOpen, Bookmark, Database } from 'lucide-react';
+import { getNavItemsForRole } from '../../constants/navigation';
+import { User, Mail, Shield, KeyRound, Eye, EyeOff, LogOut, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import type { UserRole } from '../../types';
 
 interface Props { role: UserRole }
-
-const navsByRole: Record<UserRole, { label: string; href: string; icon: typeof LayoutDashboard }[]> = {
-  researcher: [
-    { label: 'Dashboard',       href: '/researcher',          icon: LayoutDashboard },
-    { label: 'Upload Proposal', href: '/researcher/upload',   icon: Upload },
-    { label: 'My Proposals',    href: '/researcher/proposals',icon: FileText },
-    { label: 'R&D Library',     href: '/library',             icon: BookOpen },
-    { label: 'Profile',         href: '/researcher/profile',  icon: User },
-  ],
-  reviewer: [
-    { label: 'Dashboard',            href: '/reviewer',          icon: LayoutDashboard },
-    { label: 'Proposals for Review', href: '/reviewer/proposals', icon: FileText },
-    { label: 'R&D Library',          href: '/library',           icon: BookOpen },
-    { label: 'Profile',              href: '/reviewer/profile',  icon: User },
-  ],
-  admin: [
-    { label: 'Dashboard',      href: '/admin',                icon: LayoutDashboard },
-    { label: 'Users',          href: '/admin/users',          icon: User },
-    { label: 'Proposals',      href: '/admin/proposals',      icon: FileText },
-    { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
-    { label: 'Profile',        href: '/admin/profile',        icon: User },
-  ],
-  common_user: [
-    { label: 'R&D Library',  href: '/library',           icon: BookOpen },
-    { label: 'Saved Papers', href: '/library/bookmarks', icon: Bookmark },
-    { label: 'Profile',      href: '/library/profile',   icon: User },
-  ],
-};
 
 export default function ProfilePage({ role }: Props) {
   const { user, logout } = useAuth();
@@ -49,7 +22,7 @@ export default function ProfilePage({ role }: Props) {
   const [showNew, setShowNew]           = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const navItems = navsByRole[role];
+  const navItems = getNavItemsForRole(role);
   const roleLabel = { researcher: 'Researcher', reviewer: 'Reviewer', admin: 'Administrator', common_user: 'Common User' }[role];
   const roleColor = { researcher: 'bg-emerald-500', reviewer: 'bg-sky-500', admin: 'bg-amber-500', common_user: 'bg-violet-500' }[role];
 

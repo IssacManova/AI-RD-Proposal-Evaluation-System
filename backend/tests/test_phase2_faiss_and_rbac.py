@@ -38,6 +38,7 @@ from app.models.user import User
 from app.schemas.user import UserRegister
 from app.services.embedding_service import chunk_text
 from app.services.paper_ingestion_service import reconstruct_openalex_abstract
+from app.services.preprocessing import extract_abstract_from_text, extract_authors_from_text
 from app.services.similarity_service import _aggregate_chunk_hits, _extract_keywords
 
 
@@ -96,6 +97,78 @@ class TestTextAndAggregationHelpers(unittest.TestCase):
             "Semantic vector search uses vector embeddings.",
         )
         self.assertEqual(reconstruct_openalex_abstract(None), "")
+
+    def test_extract_abstract_from_text_strips_author_header(self):
+        sample = (
+            "AI-BASED RESEARCH PROPOSAL EVALUATION SYSTEM 1. Dr. M. Udhayamoorthi "
+            "(Corresponding Author) Department of Computer Science Engineering, Email ID: test.edu.in "
+            "2. Mr. Issac Manova M, Department of CSE "
+            "ABSTRACT: The proposed system is an intelligent human in the loop system that goes beyond "
+            "simple keywords to evaluate research proposals accurately. "
+            "Index Terms- Sentence-BERT, FAISS, Gemini AI. "
+            "I. INTRODUCTION Evaluating research proposals manually is slow."
+        )
+        extracted = extract_abstract_from_text(sample)
+        self.assertTrue(extracted.startswith("The proposed system is an intelligent"))
+        self.assertIn("beyond simple keywords", extracted)
+        self.assertNotIn("Udhayamoorthi", extracted)
+        self.assertNotIn("Index Terms", extracted)
+        self.assertNotIn("INTRODUCTION", extracted)
+
+    def test_extract_authors_from_text_numbered_ieee_header(self):
+        sample = (
+            "AI-BASED RESEARCH PROPOSAL EVALUATION SYSTEM 1. Dr. M. Udhayamoorthi "
+            "(Corresponding Author) Department of Computer Science Engineering, Sri Krishna College of Technology, "
+            "Email id : udaya.manasugmail.com 2. Mr. Issac Manova M, Department of Computer Science Engineering, "
+            "Email ID: 727823tucs115skct.edu.in 3. Mr. Karan V S J, Department of Computer Science Engineering, "
+            "4. Mr. Praveen Kumar M, Department of Computer Science Engineering "
+            "ABSTRACT: The proposed system is an intelligent evaluation platform."
+        )
+        authors = extract_authors_from_text(sample)
+        self.assertEqual(
+            authors,
+            [
+                "Dr. M. Udhayamoorthi",
+                "Mr. Issac Manova M",
+                "Mr. Karan V S J",
+                "Mr. Praveen Kumar M",
+            ],
+        )
+
+
+class TestEvaluationFallback(unittest.TestCase):
+    def test_evaluate_proposal_falls_back_on_429(self):
+        from app.services import evaluation_service
+
+        calls = []
+
+        def fake_model_factory(name):
+            m = MagicMock()
+
+            def fake_generate(prompt, request_options=None):
+                calls.append(name)
+                if len(calls) == 1:
+                    raise RuntimeError("429 Quota exceeded for model")
+                resp = MagicMock()
+                resp.text = (
+                    '{"summary":"Good proposal","novelty_score":8,"methodology_score":8,'
+                    '"feasibility_score":7,"clarity_score":9,'
+                    '"strengths":["Clear"],"weaknesses":["None"],"suggestions":["Expand"],'
+                    '"overall_recommendation":"accept"}'
+                )
+                return resp
+
+            m.generate_content.side_effect = fake_generate
+            return m
+
+        with patch.object(evaluation_service, "_get_active_api_key", return_value="fake-key"), \
+             patch.object(evaluation_service.genai, "configure"), \
+             patch.object(evaluation_service.genai, "GenerativeModel", side_effect=fake_model_factory):
+            result = evaluation_service.evaluate_proposal("Sample proposal text")
+
+        self.assertNotIn("error", result)
+        self.assertEqual(result["overall_score"], 8.0)
+        self.assertEqual(len(calls), 2)
 
     def test_aggregate_chunk_hits_ranks_and_excludes(self):
         hits = [

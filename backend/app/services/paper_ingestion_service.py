@@ -9,11 +9,15 @@ from uuid import uuid4
 
 import requests
 
-from app.config.database import proposals_collection, reference_papers_collection
+from app.config.database import proposals_collection, reference_papers_collection, users_collection
 from app.ml.faiss import papers_faiss, proposals_faiss
 from app.services.embedding_service import chunk_text, generate_embeddings_batch
 from app.services.pdf_service import extract_text
-from app.services.preprocessing import preprocess_text
+from app.services.preprocessing import (
+    extract_abstract_from_text,
+    extract_authors_from_text,
+    preprocess_text,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -284,12 +288,20 @@ def ingest_pdf_whitepaper(
     if not clean_text:
         raise ValueError("Could not extract readable text from the uploaded PDF.")
 
-    abstract = clean_text[:600].strip()
+    abstract = (
+        extract_abstract_from_text(raw_text)
+        or extract_abstract_from_text(clean_text)
+        or clean_text[:600].strip()
+    )
+    resolved_authors = authors or extract_authors_from_text(raw_text) or extract_authors_from_text(clean_text)
+    uploader_doc = users_collection.find_one({"email": uploaded_by}, {"name": 1}) if uploaded_by else None
+    uploaded_by_name = (uploader_doc or {}).get("name", "")
+
     now_iso = datetime.now(timezone.utc).isoformat()
     doc = {
         "external_id": f"local:{filename}",
         "title": title.strip(),
-        "authors": authors,
+        "authors": resolved_authors,
         "abstract": abstract,
         "full_text": clean_text,
         "domain": domain.strip() or "General R&D",
@@ -299,6 +311,7 @@ def ingest_pdf_whitepaper(
         "pdf_url": "",
         "file_path": str(file_path),
         "uploaded_by": uploaded_by,
+        "uploaded_by_name": uploaded_by_name,
         "citation_count": 0,
         "ingested_at": now_iso,
     }
@@ -326,6 +339,27 @@ def seed_default_papers_if_empty() -> Dict[str, int]:
     if papers_faiss.get_stats()["total_chunks"] == 0 and reference_papers_collection.count_documents({}) > 0:
         sync_papers_faiss()
     return result
+
+
+def backfill_local_whitepaper_abstracts() -> int:
+    """
+    Re-extract clean abstracts and paper authors for previously uploaded
+    local white papers when needed.
+    """
+    updated = 0
+    for doc in reference_papers_collection.find({"source": "local_whitepaper", "full_text": {"$exists": True}}):
+        updates: Dict[str, Any] = {}
+        extracted = extract_abstract_from_text(doc.get("full_text", ""))
+        if extracted and extracted != doc.get("abstract"):
+            updates["abstract"] = extracted
+        if not doc.get("authors"):
+            extracted_authors = extract_authors_from_text(doc.get("full_text", ""))
+            if extracted_authors:
+                updates["authors"] = extracted_authors
+        if updates:
+            reference_papers_collection.update_one({"_id": doc["_id"]}, {"$set": updates})
+            updated += 1
+    return updated
 
 
 def sync_papers_faiss() -> Dict[str, Any]:

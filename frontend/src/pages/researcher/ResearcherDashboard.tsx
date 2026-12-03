@@ -5,20 +5,15 @@ import StatCard from '../../components/ui/StatCard';
 import ProposalCard from '../../components/proposals/ProposalCard';
 import EmptyState from '../../components/ui/EmptyState';
 import { proposalsApi } from '../../api/proposals';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { Proposal } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import {
   FileText, CheckCircle, Clock, BarChart2, Upload,
-  LayoutDashboard, User, BookOpen, UserCheck, Brain,
+  UserCheck, Brain, BookOpen,
 } from 'lucide-react';
 
-const navItems = [
-  { label: 'Dashboard',       href: '/researcher',           icon: LayoutDashboard },
-  { label: 'Upload Proposal', href: '/researcher/upload',    icon: Upload },
-  { label: 'My Proposals',    href: '/researcher/proposals', icon: FileText },
-  { label: 'R&D Library',     href: '/library',              icon: BookOpen },
-  { label: 'Profile',         href: '/researcher/profile',   icon: User },
-];
+const navItems = getNavItemsForRole('researcher');
 
 export default function ResearcherDashboard() {
   const { user } = useAuth();

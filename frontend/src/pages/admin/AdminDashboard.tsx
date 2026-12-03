@@ -5,10 +5,11 @@ import StatCard from '../../components/ui/StatCard';
 import ProposalTable from '../../components/proposals/ProposalTable';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { proposalsApi } from '../../api/proposals';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { Proposal } from '../../types';
 import {
-  Users, FileText, CheckCircle, Clock, LayoutDashboard,
-  UserCog, BarChart2, UserCheck, Brain, TrendingUp, Trash2, Loader2, Database,
+  Users, FileText, CheckCircle, Clock,
+  BarChart2, UserCheck, Brain, TrendingUp, Trash2, Loader2,
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -16,13 +17,7 @@ import {
 } from 'recharts';
 import { Link } from 'react-router-dom';
 
-const navItems = [
-  { label: 'Dashboard',      href: '/admin',                icon: LayoutDashboard },
-  { label: 'Users',          href: '/admin/users',          icon: Users },
-  { label: 'Proposals',      href: '/admin/proposals',      icon: FileText },
-  { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
-  { label: 'Profile',        href: '/admin/profile',        icon: UserCog },
-];
+const navItems = getNavItemsForRole('admin');
 
 const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#06b6d4'];
 

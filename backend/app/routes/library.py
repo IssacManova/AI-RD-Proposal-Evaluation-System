@@ -12,10 +12,12 @@ from app.config.database import (
     bookmarks_collection,
     proposals_collection,
     reference_papers_collection,
+    users_collection,
 )
 from app.dependencies.auth import get_current_user, require_role
 from app.ml.faiss import papers_faiss, proposals_faiss
 from app.services.paper_ingestion_service import (
+    backfill_local_whitepaper_abstracts,
     fetch_arxiv_papers,
     fetch_openalex_papers,
     ingest_papers,
@@ -23,6 +25,7 @@ from app.services.paper_ingestion_service import (
     rebuild_all_faiss_indexes,
     seed_default_papers_if_empty,
 )
+from app.services.preprocessing import extract_abstract_from_text, extract_authors_from_text
 from app.services.similarity_service import semantic_search_library
 
 
@@ -35,14 +38,41 @@ def _safe_pdf_name(title: str, fallback: str = "paper.pdf") -> str:
     return f"{cleaned}.pdf" if cleaned else fallback
 
 
-def _serialize_paper(doc: dict) -> dict:
+def _lookup_uploader_names(emails: List[str]) -> dict:
+    clean_emails = list({e for e in emails if e})
+    if not clean_emails:
+        return {}
+    return {
+        u["email"]: u.get("name", "")
+        for u in users_collection.find({"email": {"$in": clean_emails}}, {"email": 1, "name": 1})
+        if u.get("email")
+    }
+
+
+def _serialize_paper(doc: dict, uploader_names: Optional[dict] = None) -> dict:
     has_local_pdf = bool(doc.get("file_path") and Path(doc["file_path"]).exists())
+    abstract = doc.get("abstract", "")
+    authors = doc.get("authors", [])
+    if doc.get("source") == "local_whitepaper":
+        full_or_abs = doc.get("full_text", "") or abstract
+        extracted = extract_abstract_from_text(full_or_abs)
+        if extracted:
+            abstract = extracted
+        extracted_authors = extract_authors_from_text(full_or_abs)
+        if extracted_authors:
+            authors = extracted_authors
+
+    uploaded_by_email = doc.get("uploaded_by", "")
+    uploaded_by_name = (
+        doc.get("uploaded_by_name")
+        or (uploader_names or {}).get(uploaded_by_email, "")
+    )
     return {
         "_id": str(doc["_id"]),
         "external_id": doc.get("external_id", ""),
         "title": doc.get("title", "Untitled"),
-        "authors": doc.get("authors", []),
-        "abstract": doc.get("abstract", ""),
+        "authors": authors,
+        "abstract": abstract,
         "domain": doc.get("domain", "General R&D"),
         "source": doc.get("source", "openalex"),
         "source_type": "reference_paper",
@@ -50,18 +80,27 @@ def _serialize_paper(doc: dict) -> dict:
         "url": doc.get("url", ""),
         "pdf_url": doc.get("pdf_url", ""),
         "has_pdf": has_local_pdf or bool(doc.get("pdf_url")),
+        "uploaded_by_name": uploaded_by_name,
+        "uploaded_by_email": uploaded_by_email,
         "citation_count": int(doc.get("citation_count") or 0),
         "ingested_at": doc.get("ingested_at", ""),
     }
 
 
-def _serialize_public_proposal(doc: dict) -> dict:
+def _serialize_public_proposal(doc: dict, uploader_names: Optional[dict] = None) -> dict:
     uploaded_at = doc.get("uploaded_at")
     year = uploaded_at.year if isinstance(uploaded_at, datetime) else None
     evaluation = doc.get("evaluation") or {}
+    raw_text = doc.get("extracted_text") or ""
     abstract = (
-        evaluation.get("summary")
-        or (doc.get("extracted_text") or "")[:550]
+        extract_abstract_from_text(raw_text)
+        or evaluation.get("summary")
+        or raw_text[:550]
+    )
+    uploaded_by_email = doc.get("researcher_email", "")
+    uploaded_by_name = (uploader_names or {}).get(uploaded_by_email, "")
+    paper_authors = extract_authors_from_text(raw_text) or (
+        [uploaded_by_name] if uploaded_by_name else ["Approved R&D Proposal"]
     )
     file_path = doc.get("file_path") or ""
     has_pdf = bool(file_path and Path(file_path).exists())
@@ -69,7 +108,7 @@ def _serialize_public_proposal(doc: dict) -> dict:
         "_id": str(doc["_id"]),
         "external_id": f"proposal:{doc['_id']}",
         "title": doc.get("title", "Untitled Proposal"),
-        "authors": ["Published R&D Proposal"],
+        "authors": paper_authors,
         "abstract": abstract,
         "domain": doc.get("domain", "General R&D"),
         "source": "public_proposal",
@@ -78,6 +117,8 @@ def _serialize_public_proposal(doc: dict) -> dict:
         "url": "",
         "pdf_url": "",
         "has_pdf": has_pdf,
+        "uploaded_by_name": uploaded_by_name,
+        "uploaded_by_email": uploaded_by_email,
         "citation_count": 0,
         "overall_score": evaluation.get("overall_score"),
         "ingested_at": uploaded_at.isoformat() if isinstance(uploaded_at, datetime) else str(uploaded_at or ""),
@@ -101,6 +142,7 @@ def list_library_papers(
     for reference by Common Users, Researchers, Reviewers, and Admins.
     """
     seed_default_papers_if_empty()
+    backfill_local_whitepaper_abstracts()
 
     items: List[dict] = []
 
@@ -117,13 +159,14 @@ def list_library_papers(
                 {"domain": {"$regex": q.strip(), "$options": "i"}},
             ]
 
-        cursor = (
-            reference_papers_collection.find(paper_query, {"full_text": 0})
+        paper_docs = list(
+            reference_papers_collection.find(paper_query)
             .sort([("citation_count", -1), ("year", -1), ("_id", -1)])
             .skip(skip)
             .limit(limit)
         )
-        items.extend(_serialize_paper(doc) for doc in cursor)
+        uploader_map = _lookup_uploader_names([d.get("uploaded_by", "") for d in paper_docs])
+        items.extend(_serialize_paper(doc, uploader_map) for doc in paper_docs)
 
     if item_type in ("all", "proposal") and (not source or source.lower() in ("all", "public_proposal")):
         prop_query: dict = {
@@ -145,12 +188,13 @@ def list_library_papers(
                 },
             ]
 
-        prop_cursor = (
+        prop_docs = list(
             proposals_collection.find(prop_query, {"embedding": 0})
             .sort([("uploaded_at", -1)])
             .limit(limit)
         )
-        items.extend(_serialize_public_proposal(doc) for doc in prop_cursor)
+        prop_uploader_map = _lookup_uploader_names([d.get("researcher_email", "") for d in prop_docs])
+        items.extend(_serialize_public_proposal(doc, prop_uploader_map) for doc in prop_docs)
 
     domains = sorted(
         {
@@ -206,7 +250,8 @@ def get_library_paper(paper_id: str, current_user=Depends(get_current_user)):
 
     paper = reference_papers_collection.find_one({"_id": oid})
     if paper:
-        data = _serialize_paper(paper)
+        uploader_map = _lookup_uploader_names([paper.get("uploaded_by", "")])
+        data = _serialize_paper(paper, uploader_map)
         data["full_text_preview"] = (paper.get("full_text") or "")[:8000]
         return {"paper": data}
 
@@ -221,7 +266,8 @@ def get_library_paper(paper_id: str, current_user=Depends(get_current_user)):
         {"embedding": 0},
     )
     if proposal:
-        data = _serialize_public_proposal(proposal)
+        uploader_map = _lookup_uploader_names([proposal.get("researcher_email", "")])
+        data = _serialize_public_proposal(proposal, uploader_map)
         data["full_text_preview"] = (proposal.get("extracted_text") or "")[:8000]
         return {"paper": data}
 
@@ -350,6 +396,7 @@ def remove_bookmark(item_id: str, current_user=Depends(get_current_user)):
 @router.get("/stats")
 def library_stats(current_user=Depends(get_current_user)):
     seed_default_papers_if_empty()
+    backfill_local_whitepaper_abstracts()
 
     pipeline = [
         {"$group": {"_id": "$source", "count": {"$sum": 1}}},

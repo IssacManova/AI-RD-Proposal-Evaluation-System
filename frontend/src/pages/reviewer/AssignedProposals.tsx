@@ -6,17 +6,15 @@ import EmptyState from '../../components/ui/EmptyState';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorState from '../../components/ui/ErrorState';
 import { proposalsApi } from '../../api/proposals';
+import { mergeResearchDomains } from '../../constants/domains';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { Proposal } from '../../types';
 import {
-  FileText, LayoutDashboard, User, BookOpen, Search,
+  FileText, Search,
   Clock, CheckSquare, UserCheck,
 } from 'lucide-react';
 
-const navItems = [
-  { label: 'Dashboard',            href: '/reviewer',          icon: LayoutDashboard },
-  { label: 'Proposals for Review', href: '/reviewer/proposals', icon: BookOpen },
-  { label: 'Profile',              href: '/reviewer/profile',  icon: User },
-];
+const navItems = getNavItemsForRole('reviewer');
 
 type StatusFilter = 'all' | 'awaiting-review' | 'reviewed';
 
@@ -44,7 +42,7 @@ export default function AssignedProposals() {
   useEffect(load, []);
 
   // Derived filters
-  const domains = [...new Set(proposals.map((p) => p.domain))].sort();
+  const domains = mergeResearchDomains(proposals.map((p) => p.domain));
 
   const filtered = proposals.filter((p) => {
     const matchSearch = !search ||

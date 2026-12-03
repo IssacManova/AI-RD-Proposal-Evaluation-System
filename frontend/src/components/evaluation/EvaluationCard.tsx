@@ -1,20 +1,26 @@
 import type { Evaluation } from '../../types';
 import ScoreRing from '../ui/ScoreRing';
 import RecommendationBadge from '../ui/RecommendationBadge';
-import { CheckCircle, XCircle, Lightbulb, Brain, AlertTriangle, Info } from 'lucide-react';
+import ErrorState from '../ui/ErrorState';
+import { CheckCircle, XCircle, Lightbulb, Brain, Info } from 'lucide-react';
 
 interface Props {
   evaluation: Evaluation;
+  onRetry?: () => void;
+  retrying?: boolean;
 }
 
-export default function EvaluationCard({ evaluation }: Props) {
+export default function EvaluationCard({ evaluation, onRetry, retrying = false }: Props) {
   if (evaluation.error) {
     return (
-      <div className="card p-6 border-rose-100">
-        <div className="flex items-center gap-3 text-rose-600">
-          <AlertTriangle className="w-5 h-5" />
-          <p className="text-sm font-semibold">Evaluation failed: {evaluation.error}</p>
-        </div>
+      <div className="card border-rose-100">
+        <ErrorState
+          title="Evaluation Failed"
+          message={evaluation.error}
+          onRetry={onRetry}
+          retryLabel="Evaluate Again"
+          retrying={retrying}
+        />
       </div>
     );
   }

@@ -10,22 +10,19 @@ import ScoreRing from '../../components/ui/ScoreRing';
 import RecommendationBadge from '../../components/ui/RecommendationBadge';
 import { proposalsApi } from '../../api/proposals';
 import { evaluationsApi } from '../../api/evaluations';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { Proposal, HumanReview, RecommendationStatus } from '../../types';
 import { formatDate } from '../../utils/format';
 import { generateProposalReport } from '../../utils/generateReport';
 import { fetchAuthenticatedPdf } from '../../utils/downloadFile';
 import {
-  ChevronLeft, FileText, LayoutDashboard, User, BookOpen,
+  ChevronLeft, FileText,
   Brain, UserCheck, Send, CheckCircle2, Calendar, Star, Download, ExternalLink,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 
-const navItems = [
-  { label: 'Dashboard',            href: '/reviewer',          icon: LayoutDashboard },
-  { label: 'Proposals for Review', href: '/reviewer/proposals', icon: BookOpen },
-  { label: 'Profile',              href: '/reviewer/profile',  icon: User },
-];
+const navItems = getNavItemsForRole('reviewer');
 
 type Tab = 'ai-evaluation' | 'similarity' | 'human-review';
 
@@ -105,6 +102,25 @@ export default function ReviewProposal() {
   const [finalRec,    setFinalRec]    = useState<RecommendationStatus>('accept');
   const [submitting,  setSubmitting]  = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [reEvaluating, setReEvaluating] = useState(false);
+
+  const handleReEvaluate = async () => {
+    if (!proposal) return;
+    setReEvaluating(true);
+    try {
+      const updated = await proposalsApi.reEvaluateProposal(proposal._id);
+      setProposal(updated);
+      if (updated.evaluation?.error) {
+        toast.error('Evaluation failed again. Please check the error message.');
+      } else {
+        toast.success('Proposal evaluated successfully!');
+      }
+    } catch {
+      toast.error('Failed to re-evaluate proposal.');
+    } finally {
+      setReEvaluating(false);
+    }
+  };
 
   const handlePaperAccess = async (inline: boolean) => {
     if (!proposal) return;
@@ -280,7 +296,11 @@ export default function ReviewProposal() {
           {/* Tab content */}
           {tab === 'ai-evaluation' && proposal.evaluation && (
             <div className="space-y-5">
-              <EvaluationCard evaluation={proposal.evaluation} />
+              <EvaluationCard
+                evaluation={proposal.evaluation}
+                onRetry={handleReEvaluate}
+                retrying={reEvaluating}
+              />
               {/* Format check — shown here so reviewers know about structural issues */}
               {proposal.format_check && (
                 <FormatCheckCard formatCheck={proposal.format_check} />

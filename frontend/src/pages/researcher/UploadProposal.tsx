@@ -5,27 +5,19 @@ import UploadDropzone from '../../components/proposals/UploadDropzone';
 import ProgressPipeline from '../../components/proposals/ProgressPipeline';
 import FormatCheckCard from '../../components/proposals/FormatCheckCard';
 import { proposalsApi } from '../../api/proposals';
+import { RESEARCH_DOMAINS } from '../../constants/domains';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { PipelineStage, Proposal, FormatCheck } from '../../types';
 import {
-  FileText, CheckCircle, Upload, LayoutDashboard, User, ChevronRight,
-  ShieldAlert, ShieldCheck, AlertTriangle, XCircle,
+  FileText, CheckCircle, Upload, ChevronRight,
+  ShieldAlert, ShieldCheck, AlertTriangle, XCircle, RefreshCw,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 
-const navItems = [
-  { label: 'Dashboard',       href: '/researcher',          icon: LayoutDashboard },
-  { label: 'Upload Proposal', href: '/researcher/upload',   icon: Upload },
-  { label: 'My Proposals',    href: '/researcher/proposals', icon: FileText },
-  { label: 'Profile',         href: '/researcher/profile',  icon: User },
-];
+const navItems = getNavItemsForRole('researcher');
 
-const DOMAINS = [
-  'Computer Science', 'Artificial Intelligence', 'Data Science', 'Cybersecurity',
-  'Biomedical Engineering', 'Mechanical Engineering', 'Civil Engineering',
-  'Electrical Engineering', 'Environmental Science', 'Business & Management',
-  'Mathematics', 'Physics', 'Chemistry', 'Other',
-];
+const DOMAINS = RESEARCH_DOMAINS;
 
 const INITIAL_STAGES: PipelineStage[] = [
   { id: 'upload',       label: 'PDF Upload',           status: 'waiting' },
@@ -53,6 +45,25 @@ export default function UploadProposal() {
 
   // Format-check state — populated after upload when format is invalid
   const [formatWarning, setFormatWarning] = useState<FormatCheck | null>(null);
+  const [reEvaluating, setReEvaluating]   = useState(false);
+
+  const handleReEvaluate = async () => {
+    if (!result) return;
+    setReEvaluating(true);
+    try {
+      const updated = await proposalsApi.reEvaluateProposal(result._id);
+      setResult(updated);
+      if (updated.evaluation?.error) {
+        toast.error('Evaluation failed again. Please wait a moment and retry.');
+      } else {
+        toast.success('Proposal evaluated successfully!');
+      }
+    } catch {
+      toast.error('Failed to re-evaluate proposal.');
+    } finally {
+      setReEvaluating(false);
+    }
+  };
 
   const setStage = useCallback((id: string, status: PipelineStage['status']) => {
     setStages((prev) =>
@@ -167,6 +178,8 @@ export default function UploadProposal() {
             proposal={result}
             onNew={handleReset}
             onView={() => navigate(`/researcher/proposals/${result._id}`)}
+            onReEvaluate={handleReEvaluate}
+            reEvaluating={reEvaluating}
           />
 
         /* ── Format Warning state ── */
@@ -176,6 +189,8 @@ export default function UploadProposal() {
             formatCheck={formatWarning}
             onViewAnyway={() => navigate(`/researcher/proposals/${result._id}`)}
             onReUpload={handleReset}
+            onReEvaluate={handleReEvaluate}
+            reEvaluating={reEvaluating}
           />
 
         ) : (
@@ -276,11 +291,15 @@ function FormatWarningState({
   formatCheck,
   onViewAnyway,
   onReUpload,
+  onReEvaluate,
+  reEvaluating,
 }: {
   proposal: Proposal;
   formatCheck: FormatCheck;
   onViewAnyway: () => void;
   onReUpload: () => void;
+  onReEvaluate: () => void;
+  reEvaluating: boolean;
 }) {
   const missingLabels = formatCheck.sections
     .filter((s) => !s.found)
@@ -325,6 +344,26 @@ function FormatWarningState({
       {/* Full format check card */}
       <FormatCheckCard formatCheck={formatCheck} />
 
+      {proposal.evaluation?.error && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-rose-50 border border-rose-200 rounded-2xl">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-bold text-rose-800">AI Evaluation Failed</p>
+              <p className="text-xs text-rose-600 break-words mt-0.5">{proposal.evaluation.error}</p>
+            </div>
+          </div>
+          <button
+            onClick={onReEvaluate}
+            disabled={reEvaluating}
+            className="btn-primary text-xs py-2 px-4 flex-shrink-0"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${reEvaluating ? 'animate-spin' : ''}`} />
+            {reEvaluating ? 'Evaluating…' : 'Evaluate Again'}
+          </button>
+        </div>
+      )}
+
       {/* Action buttons */}
       <div className="flex flex-col sm:flex-row gap-3">
         <button
@@ -353,18 +392,34 @@ function SuccessState({
   proposal,
   onNew,
   onView,
+  onReEvaluate,
+  reEvaluating,
 }: {
   proposal: Proposal;
   onNew: () => void;
   onView: () => void;
+  onReEvaluate: () => void;
+  reEvaluating: boolean;
 }) {
+  const hasError = !!proposal.evaluation?.error;
+
   return (
     <div className="card p-8 text-center max-w-lg mx-auto animate-slide-up">
-      <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-        <CheckCircle className="w-8 h-8 text-emerald-500" />
+      <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 ${
+        hasError ? 'bg-rose-50' : 'bg-emerald-50'
+      }`}>
+        {hasError
+          ? <AlertTriangle className="w-8 h-8 text-rose-500" />
+          : <CheckCircle className="w-8 h-8 text-emerald-500" />}
       </div>
-      <h2 className="text-xl font-bold text-slate-800 mb-1">Evaluation Complete!</h2>
-      <p className="text-sm text-slate-500 mb-2">Your proposal has been successfully processed.</p>
+      <h2 className="text-xl font-bold text-slate-800 mb-1">
+        {hasError ? 'Uploaded, but AI Evaluation Failed' : 'Evaluation Complete!'}
+      </h2>
+      <p className="text-sm text-slate-500 mb-2">
+        {hasError
+          ? 'Your proposal was saved, but the AI evaluator hit an error.'
+          : 'Your proposal has been successfully processed.'}
+      </p>
 
       {/* Format check compact badge */}
       {proposal.format_check && (
@@ -373,16 +428,31 @@ function SuccessState({
         </div>
       )}
 
-      <p className="text-2xl font-bold text-primary-600 mb-4">
-        {proposal.evaluation?.overall_score ?? '—'}
-        <span className="text-base text-slate-400 font-normal"> / 10</span>
-      </p>
-      <p className="text-sm text-slate-600 mb-6 italic">
-        "{proposal.evaluation?.overall_recommendation}"
-      </p>
+      {hasError ? (
+        <div className="p-3 mb-5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 break-words text-left">
+          {proposal.evaluation.error}
+        </div>
+      ) : (
+        <>
+          <p className="text-2xl font-bold text-primary-600 mb-4">
+            {proposal.evaluation?.overall_score ?? '—'}
+            <span className="text-base text-slate-400 font-normal"> / 10</span>
+          </p>
+          <p className="text-sm text-slate-600 mb-6 italic">
+            "{proposal.evaluation?.overall_recommendation}"
+          </p>
+        </>
+      )}
+
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
-        <button onClick={onView} className="btn-primary">
-          View Full Evaluation <ChevronRight className="w-4 h-4" />
+        {hasError && (
+          <button onClick={onReEvaluate} disabled={reEvaluating} className="btn-primary">
+            <RefreshCw className={`w-4 h-4 ${reEvaluating ? 'animate-spin' : ''}`} />
+            {reEvaluating ? 'Evaluating…' : 'Evaluate Again'}
+          </button>
+        )}
+        <button onClick={onView} className={hasError ? 'btn-secondary' : 'btn-primary'}>
+          View Proposal <ChevronRight className="w-4 h-4" />
         </button>
         <button onClick={onNew} className="btn-secondary">Upload Another</button>
       </div>

@@ -82,6 +82,8 @@ export interface LibraryItem {
   url?: string;
   pdf_url?: string;
   has_pdf?: boolean;
+  uploaded_by_name?: string;
+  uploaded_by_email?: string;
   citation_count?: number;
   similarity_score?: number;
   matched_snippet?: string;

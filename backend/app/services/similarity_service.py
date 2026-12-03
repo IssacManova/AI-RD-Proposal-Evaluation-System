@@ -5,13 +5,14 @@ from typing import Any, Dict, List, Optional, Set
 
 from sklearn.metrics.pairwise import cosine_similarity
 
-from app.config.database import proposals_collection, reference_papers_collection
+from app.config.database import proposals_collection, reference_papers_collection, users_collection
 from app.ml.faiss import papers_faiss, proposals_faiss
 from app.services.embedding_service import chunk_text, generate_embeddings_batch
 from app.services.paper_ingestion_service import (
     seed_default_papers_if_empty,
     sync_proposals_faiss,
 )
+from app.services.preprocessing import extract_abstract_from_text, extract_authors_from_text
 
 
 _STOPWORDS = {
@@ -251,8 +252,19 @@ def semantic_search_library(
             pass
     paper_docs = {}
     if paper_ids:
-        for doc in reference_papers_collection.find({"_id": {"$in": paper_ids}}, {"full_text": 0}):
+        for doc in reference_papers_collection.find({"_id": {"$in": paper_ids}}):
             paper_docs[str(doc["_id"])] = doc
+
+    uploader_emails = {
+        d.get("uploaded_by", "")
+        for d in paper_docs.values()
+        if d.get("uploaded_by")
+    }
+    uploader_map = {
+        u["email"]: u.get("name", "")
+        for u in users_collection.find({"email": {"$in": list(uploader_emails)}}, {"email": 1, "name": 1})
+        if u.get("email")
+    } if uploader_emails else {}
 
     enriched: List[Dict[str, Any]] = []
     for m in paper_matches:
@@ -264,11 +276,26 @@ def semantic_search_library(
                 continue
         doc = paper_docs.get(m["_id"], {})
         has_local_pdf = bool(doc.get("file_path") and Path(doc["file_path"]).exists())
+        abstract = doc.get("abstract", m.get("matched_snippet", ""))
+        authors = doc.get("authors", m.get("authors", []))
+        if doc.get("source") == "local_whitepaper":
+            full_or_abs = doc.get("full_text", "") or abstract
+            extracted_abs = extract_abstract_from_text(full_or_abs)
+            if extracted_abs:
+                abstract = extracted_abs
+            extracted_auth = extract_authors_from_text(full_or_abs)
+            if extracted_auth:
+                authors = extracted_auth
+        up_email = doc.get("uploaded_by", "")
+        up_name = doc.get("uploaded_by_name") or uploader_map.get(up_email, "")
         enriched.append({
             **m,
-            "abstract": doc.get("abstract", m.get("matched_snippet", "")),
+            "authors": authors,
+            "abstract": abstract,
             "pdf_url": doc.get("pdf_url", ""),
             "has_pdf": has_local_pdf or bool(doc.get("pdf_url")),
+            "uploaded_by_name": up_name,
+            "uploaded_by_email": up_email,
             "citation_count": doc.get("citation_count", 0),
         })
 
@@ -297,6 +324,13 @@ def semantic_search_library(
                     {"embedding": 0},
                 )
             }
+            prop_emails = {d.get("researcher_email", "") for d in public_docs.values() if d.get("researcher_email")}
+            prop_uploader_map = {
+                u["email"]: u.get("name", "")
+                for u in users_collection.find({"email": {"$in": list(prop_emails)}}, {"email": 1, "name": 1})
+                if u.get("email")
+            } if prop_emails else {}
+
             for pm in prop_matches:
                 pdoc = public_docs.get(pm["_id"])
                 if not pdoc:
@@ -304,9 +338,16 @@ def semantic_search_library(
                 if domain and domain.lower() != "all":
                     if domain.lower() not in (pdoc.get("domain") or "").lower():
                         continue
+                raw_text = pdoc.get("extracted_text") or ""
                 summary = (
-                    (pdoc.get("evaluation") or {}).get("summary")
-                    or (pdoc.get("extracted_text") or "")[:450]
+                    extract_abstract_from_text(raw_text)
+                    or (pdoc.get("evaluation") or {}).get("summary")
+                    or raw_text[:450]
+                )
+                up_email = pdoc.get("researcher_email", "")
+                up_name = prop_uploader_map.get(up_email, "")
+                paper_authors = extract_authors_from_text(raw_text) or (
+                    [up_name] if up_name else ["Approved R&D Proposal"]
                 )
                 file_path = pdoc.get("file_path") or ""
                 has_pdf = bool(file_path and Path(file_path).exists())
@@ -321,7 +362,9 @@ def semantic_search_library(
                     "url": "",
                     "pdf_url": "",
                     "has_pdf": has_pdf,
-                    "authors": ["Approved R&D Proposal"],
+                    "authors": paper_authors,
+                    "uploaded_by_name": up_name,
+                    "uploaded_by_email": up_email,
                     "abstract": summary,
                     "matched_snippet": pm.get("matched_snippet", ""),
                     "citation_count": 0,

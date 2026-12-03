@@ -4,66 +4,23 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { libraryApi } from '../../api/library';
 import { useAuth } from '../../context/AuthContext';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { BookmarkItem, UserRole } from '../../types';
 import { formatDate } from '../../utils/format';
 import { fetchAuthenticatedPdf } from '../../utils/downloadFile';
 import {
   BookOpen,
   Bookmark,
-  Database,
   Download,
   ExternalLink,
-  FileText,
-  LayoutDashboard,
   Trash2,
-  Upload,
-  User,
-  UserCog,
-  Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-function getNavForRole(role?: UserRole) {
-  if (role === 'researcher') {
-    return [
-      { label: 'Dashboard', href: '/researcher', icon: LayoutDashboard },
-      { label: 'Upload Proposal', href: '/researcher/upload', icon: Upload },
-      { label: 'My Proposals', href: '/researcher/proposals', icon: FileText },
-      { label: 'R&D Library', href: '/library', icon: BookOpen },
-      { label: 'Saved Papers', href: '/library/bookmarks', icon: Bookmark },
-      { label: 'Profile', href: '/researcher/profile', icon: User },
-    ];
-  }
-  if (role === 'reviewer') {
-    return [
-      { label: 'Dashboard', href: '/reviewer', icon: LayoutDashboard },
-      { label: 'Proposals for Review', href: '/reviewer/proposals', icon: FileText },
-      { label: 'R&D Library', href: '/library', icon: BookOpen },
-      { label: 'Saved Papers', href: '/library/bookmarks', icon: Bookmark },
-      { label: 'Profile', href: '/reviewer/profile', icon: User },
-    ];
-  }
-  if (role === 'admin') {
-    return [
-      { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-      { label: 'Users', href: '/admin/users', icon: Users },
-      { label: 'Proposals', href: '/admin/proposals', icon: FileText },
-      { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
-      { label: 'R&D Library', href: '/library', icon: BookOpen },
-      { label: 'Profile', href: '/admin/profile', icon: UserCog },
-    ];
-  }
-  return [
-    { label: 'R&D Library', href: '/library', icon: BookOpen },
-    { label: 'Saved Papers', href: '/library/bookmarks', icon: Bookmark },
-    { label: 'Profile', href: '/library/profile', icon: User },
-  ];
-}
 
 export default function SavedPapers() {
   const { user } = useAuth();
   const role = (user?.role || 'common_user') as UserRole;
-  const navItems = useMemo(() => getNavForRole(role), [role]);
+  const navItems = useMemo(() => getNavItemsForRole(role), [role]);
 
   const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
   const [loading, setLoading] = useState(true);

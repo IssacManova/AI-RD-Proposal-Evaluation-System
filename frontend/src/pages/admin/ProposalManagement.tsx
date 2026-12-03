@@ -6,19 +6,15 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
 import { proposalsApi } from '../../api/proposals';
+import { mergeResearchDomains } from '../../constants/domains';
+import { getNavItemsForRole } from '../../constants/navigation';
 import type { Proposal } from '../../types';
 import {
-  FileText, LayoutDashboard, Users, UserCog, Search,
-  Brain, UserCheck, CheckCircle, Clock, X, Trash2, Loader2, AlertTriangle, Database,
+  FileText, Search,
+  Brain, UserCheck, CheckCircle, Clock, X, Trash2, Loader2, AlertTriangle,
 } from 'lucide-react';
 
-const navItems = [
-  { label: 'Dashboard',      href: '/admin',                icon: LayoutDashboard },
-  { label: 'Users',          href: '/admin/users',          icon: Users },
-  { label: 'Proposals',      href: '/admin/proposals',      icon: FileText },
-  { label: 'Knowledge Base', href: '/admin/knowledge-base', icon: Database },
-  { label: 'Profile',        href: '/admin/profile',        icon: UserCog },
-];
+const navItems = getNavItemsForRole('admin');
 
 type AIFilter     = 'all' | 'evaluated' | 'awaiting';
 type HumanFilter  = 'all' | 'reviewed' | 'awaiting';
@@ -68,7 +64,7 @@ export default function ProposalManagement() {
     }
   };
 
-  const domains = [...new Set(proposals.map((p) => p.domain))].sort();
+  const domains = mergeResearchDomains(proposals.map((p) => p.domain));
 
   const filtered = proposals.filter((p) => {
     const matchSearch = !search ||
